@@ -67,7 +67,8 @@ herdr-nagne-custom/
 │   ├── test-linux.sh         runs the installer, app and an offline worker on a virtual Ubuntu desktop in CI
 │   ├── test-link.js           tests herdr-link's bridge and dial on one computer, with stand-ins for Tailscale's forwarding and herdr-core
 │   ├── test-hw.sh             tests hw's quote-aware command splitting with a fake hc (no herdr-core needed)
-│   ├── export.sh              this machine -> repo (writes the projects root back as ~/Projects)
+│   ├── test-export.js         checks export in a disposable Git checkout
+│   ├── export.sh, export.js   previews and copies only tracked kit files, preserving local edits
 │   ├── paths.sh               shared paths and the list of mods, sourced by export.sh
 │   └── demo/                  stage.js sets up the screenshot scene in a separate demo window and core;
 │                              demo-agent / demo-worker stand in for agents and workers, demo-log for a long log

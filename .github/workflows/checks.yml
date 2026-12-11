@@ -32,9 +32,11 @@ jobs:
           while IFS= read -r -d '' file; do
             node --check "$file"
           done < <(git ls-files -z -- '*.js' '*.mjs' nagne-agent-hook herdr-link)
+          bash -n scripts/export.sh
           bash -n hw
           bash -n nagne-session-hook
       - run: bash scripts/test-hw.sh
+      - run: node scripts/test-export.js
       - run: node scripts/test-history.mjs
       - run: node scripts/test-workers.mjs
       - run: node scripts/test-install.js

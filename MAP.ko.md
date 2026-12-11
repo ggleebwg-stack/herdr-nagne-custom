@@ -47,7 +47,8 @@ herdr-nagne-custom/
 │   ├── test-linux.sh      CI의 Ubuntu 가상 데스크톱에서 설치, 앱, 오프라인 워커 확인
 │   ├── test-link.js       herdr-link 중계·연결 테스트 (한 컴퓨터 안에서, Tailscale 전달과 herdr-core는 대역)
 │   ├── test-hw.sh         hw의 따옴표 인식 명령어 나누기 테스트 (가짜 hc 사용, herdr-core 불필요)
-│   ├── export.sh          이 PC → 저장소 (프로젝트 경로는 ~/Projects로 바꿔 저장)
+│   ├── test-export.js     임시 저장소에서 내보내기 검사
+│   ├── export.sh, export.js  Git이 관리하는 키트 파일만 미리 보고 복사하며 로컬 수정 보호
 │   ├── paths.sh           export.sh가 쓰는 경로와 mod 목록
 │   └── demo/              stage.js: 별도 데모 창·코어에 스크린샷 장면을 꾸밈.
 │                          demo-agent / demo-worker가 에이전트와 워커 대역

@@ -9,6 +9,8 @@ A layout, eight mods and a tiny launcher for [herdr](https://github.com/herdrdev
 
 *Demo projects. The agents and workers here are stand-ins that report their state to herdr the way Claude Code, Codex and Hermes do, so no real session or account shows.*
 
+[Browse the gallery](https://github.com/nagne-labs/herdr-gallery) for the Supervisor layout or install [Full History](https://github.com/nagne-labs/herdr-gallery/tree/main/full-history) and [Worker Watch](https://github.com/nagne-labs/herdr-gallery/tree/main/worker-watch) separately.
+
 ## Install and update
 
 You need [herdr](https://herdr.dev) and [Node.js](https://nodejs.org). In any terminal:
@@ -94,6 +96,8 @@ The `projects` mod lists your project folders in the sidebar, newest first. Clic
    herdr-app --version   # tested with 0.1.20
    hc --version          # tested with 0.1.23
    ```
+
+The [Ubuntu 24.04 desktop check](https://github.com/nagne-labs/herdr-nagne-custom/actions/runs/48900449029) used herdr-app 0.1.21 and hc 0.1.23 on a virtual X display. It installed the kit, checked compatibility and ran `hw explore` with a local Claude stand-in. Supervisor pinned the worker’s output and closed the column after it stopped.
 
 ### 2. Tools the kit uses
 
@@ -345,7 +349,7 @@ The History button and `Ctrl+Shift+H` open [plutotw/herdr-main-usage](https://gi
 
 ## Keeping your own copy in sync
 
-`scripts/export.sh` copies the live mods, layout, templates and `hw` from this machine back into the repo. It writes the projects root as `~/Projects`, so your own path stays private. Review `git diff`, then commit.
+From a Git checkout, run `bash scripts/export.sh --dry-run` to list changes, then `bash scripts/export.sh` to copy them. It reads only tracked kit files in the configured mods, layouts, templates and launcher scripts. Copy new files into the checkout yourself. A missing source or a conflicting local edit stops the export before writing. Export resets the Projects root to `~/Projects` and removes the active worker pin. Review `git diff` for local details before committing.
 
 ## Contributing
 
