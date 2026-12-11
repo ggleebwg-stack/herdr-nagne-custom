@@ -47,6 +47,9 @@ herdr-nagne-custom/
 │   └── demo/              stage.js: 별도 데모 창·코어에 스크린샷 장면을 꾸밈.
 │                          demo-agent / demo-worker가 에이전트와 워커 대역
 ├── docs/                  README 스크린샷 (데모 장면에서 잘라냄, 실제 세션은 쓰지 않음)
+│                          good-first-issues.md: 새 기여자용 작은 작업
+├── CONTRIBUTING.md        체크아웃에서 실행, 변경 확인, mod 추가
+├── .github/               이슈·PR 템플릿, 키트 검사, HOL 스캐너, Dependabot
 ├── README.md, README.ko.md
 ├── MAP.md, MAP.ko.md      이 문서
 └── LICENSE, NOTICE, LICENSE-Lucide.txt

@@ -1,0 +1,38 @@
+name: Something doesn't work
+description: A mod, the layout, hw, a hook or the installer misbehaves.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: One or two sentences each. A screenshot helps for anything you see in herdr.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: The first lines of `node scripts/compat-check.js`, or `herdr-app --version`, `hc --version` and the kit version the installer printed.
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: OS
+      options: [Windows, macOS, Linux]
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Error text
+      description: What `herdr-app check ~/.config/herdr-app/mods/<name>` or the command printed, if anything. Remove account names and paths you'd rather not share.
+      render: text

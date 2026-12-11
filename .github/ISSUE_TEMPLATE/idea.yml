@@ -1,0 +1,22 @@
+name: Idea for a mod or feature
+description: Something the kit could show or do.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: The situation, in a sentence or two. What gets in the way today?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+      description: What you'd see or press. A sketch or screenshot is welcome.
+  - type: checkboxes
+    id: upstream
+    attributes:
+      label: Upstream
+      options:
+        - label: This needs something herdr can't do yet (a mod API, a setting). If so, link the herdr issue if there is one.

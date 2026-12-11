@@ -67,6 +67,9 @@ herdr-nagne-custom/
 │   └── demo/                  stage.js sets up the screenshot scene in a separate demo window and core;
 │                              demo-agent / demo-worker stand in for agents and workers, demo-log for a long log
 ├── docs/                      README screenshots, cropped from that demo scene (never a real session)
+│                              good-first-issues.md: small open tasks for new contributors
+├── CONTRIBUTING.md            run from a checkout, check a change, add a mod
+├── .github/                   issue and PR templates, kit checks, the HOL scanner, Dependabot
 ├── README.md, README.ko.md    overview and install guide
 ├── MAP.md, MAP.ko.md          this file
 └── LICENSE, NOTICE, LICENSE-Lucide.txt

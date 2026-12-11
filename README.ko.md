@@ -311,6 +311,10 @@ History 버튼과 `Ctrl+Shift+H`는 [plutotw/herdr-main-usage](https://github.co
 - `scrollback`은 `hc read`를 실행하고, Save를 누를 때만 herdr-core `config.toml`의 `history_mb` 한 줄을 씁니다.
 - 나머지 mod는 네트워크를 쓰지 않습니다.
 
+## 기여
+
+버그 제보, 아이디어, PR 모두 환영합니다. 체크아웃에서 실행하고 변경을 확인하는 법은 [CONTRIBUTING.md](CONTRIBUTING.md)(영문)에, 작게 시작할 곳은 [good first issue](docs/good-first-issues.md)에 있습니다.
+
 ## 라이선스
 
 Apache License 2.0입니다. 외부 출처와 고지는 [NOTICE](NOTICE)와 [영문 README](README.md#credits-and-license)에 있습니다.

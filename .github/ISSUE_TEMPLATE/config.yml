@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: A bug in herdr itself
+    url: https://github.com/herdrdev/herdr-app/issues
+    about: The app, its shipped mods and layouts, or herdr-core. Check first that it also happens without this kit's layout.

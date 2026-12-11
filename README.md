@@ -345,6 +345,10 @@ The History button and `Ctrl+Shift+H` open [plutotw/herdr-main-usage](https://gi
 
 `scripts/export.sh` copies the live mods, layout, templates and `hw` from this machine back into the repo. It writes the projects root as `~/Projects`, so your own path stays private. Review `git diff`, then commit.
 
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) says how to run the kit from a checkout and test a change, and [good first issues](docs/good-first-issues.md) lists small places to start.
+
 ## Credits and license
 
 - [herdr-app](https://github.com/herdrdev/herdr-app) (Apache-2.0). The `supervisor` layout is a clone of its `main` layout, and `status-plus` is a clone of its `workspace-status` mod.
