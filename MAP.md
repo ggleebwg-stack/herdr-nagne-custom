@@ -62,6 +62,7 @@ herdr-nagne-custom/
 │   ├── test-install.js        checks CLI options and update previews in a temporary home
 │   ├── test-workers.mjs       checks worker filtering, selection and visibility by space
 │   ├── test-link.js           tests herdr-link's bridge and dial on one computer, with stand-ins for Tailscale's forwarding and herdr-core
+│   ├── test-hw.sh             tests hw's quote-aware command splitting with a fake hc (no herdr-core needed)
 │   ├── export.sh              this machine -> repo (writes the projects root back as ~/Projects)
 │   ├── paths.sh               shared paths and the list of mods, sourced by export.sh
 │   └── demo/                  stage.js sets up the screenshot scene in a separate demo window and core;

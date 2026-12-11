@@ -34,5 +34,70 @@ done
 body=$(awk '/^---$/{n++; next} n>=2' "$f")
 # .cmd shims (npm codex, opencode) reject line breaks in arguments: send one line
 prompt=$(printf '%s\n\nTask: %s' "$body" "$3" | tr '\r\n' '  ' | tr -s ' ')
-read -r -a argv <<<"$cmd"
+# Split the template command into words, honouring single/double quotes
+# (plain `read -a` splits on whitespace and keeps the quote characters).
+# No eval / sh -c: this is a small hand-rolled tokenizer.
+split_cmd() {
+  local s="$1" len=${#1} i=0 c next cur="" mode="" in_word=0
+  argv=()
+  while (( i < len )); do
+    c=${s:i:1}
+    if [[ $mode == "'" ]]; then
+      if [[ $c == "'" ]]; then
+        mode=""
+      else
+        cur+=$c
+      fi
+    elif [[ $mode == '"' ]]; then
+      if [[ $c == '"' ]]; then
+        mode=""
+      elif [[ $c == '\' ]]; then
+        if (( i + 1 < len )); then
+          next=${s:i+1:1}
+          if [[ $next == '"' || $next == '\' ]]; then
+            cur+=$next
+            i=$((i + 1))
+          else
+            cur+='\'
+          fi
+        else
+          cur+='\'
+        fi
+      else
+        cur+=$c
+      fi
+    else
+      if [[ $c == ' ' || $c == $'\t' ]]; then
+        if (( in_word )); then
+          argv+=("$cur")
+          cur=""
+          in_word=0
+        fi
+      elif [[ $c == "'" || $c == '"' ]]; then
+        mode=$c
+        in_word=1
+      elif [[ $c == '\' ]]; then
+        in_word=1
+        if (( i + 1 < len )); then
+          i=$((i + 1))
+          cur+=${s:i:1}
+        else
+          cur+='\'
+        fi
+      else
+        cur+=$c
+        in_word=1
+      fi
+    fi
+    i=$((i + 1))
+  done
+  if [[ -n $mode ]]; then
+    echo "unbalanced quote in template command" >&2
+    exit 6
+  fi
+  if (( in_word )); then
+    argv+=("$cur")
+  fi
+}
+split_cmd "$cmd"
 exec "$HC" run --bg --json --name "$2" --cwd "${4:-$PWD}" -- "${argv[@]}" "$prompt"

@@ -42,6 +42,7 @@ herdr-nagne-custom/
 │   ├── test-install.js    빈 임시 홈에서 설치기 옵션과 업데이트 미리보기 검사
 │   ├── test-workers.mjs   스페이스별 워커 목록과 선택, 표시 여부 검사
 │   ├── test-link.js       herdr-link 중계·연결 테스트 (한 컴퓨터 안에서, Tailscale 전달과 herdr-core는 대역)
+│   ├── test-hw.sh         hw의 따옴표 인식 명령어 나누기 테스트 (가짜 hc 사용, herdr-core 불필요)
 │   ├── export.sh          이 PC → 저장소 (프로젝트 경로는 ~/Projects로 바꿔 저장)
 │   ├── paths.sh           export.sh가 쓰는 경로와 mod 목록
 │   └── demo/              stage.js: 별도 데모 창·코어에 스크린샷 장면을 꾸밈.
