@@ -1,6 +1,7 @@
-// Worker bar for the supervisor layout: lists sub-agents (terminals started with `hc run` by an agent)
-// and pins the chosen one into the "watch-agent" block, so clicking your own pane never swaps it out.
-// The watch column shows itself when the first worker appears and hides when the last one ends.
+// Worker bar for the supervisor layout: lists the sub-agents (terminals started with `hc run` by an
+// agent) of the agents in the shown space, and pins the chosen one into the "watch-agent" block, so
+// clicking your own pane never swaps it out. The watch column shows itself when the space has a
+// worker and hides when it has none.
 //
 // Two copies: the bar inside the watch column, and {"toggle": true} in the status row. Herdr starts
 // a mod the first time its block shows and keeps the column's shown/hidden across restarts, so the
@@ -8,11 +9,11 @@
 
 import { View, div, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { terminals, layout, run, theme, checking, props } from "herdr";
+import { terminals, panes, spaces, layout, run, theme, checking, props } from "herdr";
+import { workersIn, Watch } from "./scope.mjs";
 
 const BLOCK = "watch-agent";
 const COLUMN = "watch";
-const RANK = { blocked: 4, error: 4, done: 3, working: 2, idle: 1 };
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -23,47 +24,44 @@ function find(node, id) {
   return null;
 }
 
-const workers = () =>
-  terminals()
-    .filter((t) => t.parent && t.state === "live")
-    .sort((a, b) => (RANK[b.status] ?? 0) - (RANK[a.status] ?? 0));
-
 const shownAddress = () => find(layout(), BLOCK)?.content?.terminal ?? null;
 
-// Herdr drops a terminal block from the layout when its terminal ends, so recreate it when missing.
-function pin(address) {
+// Change the pin and visibility together. Remove an old pin even while hidden, so
+// opening an empty column by hand can never show a different space's terminal.
+function pin(address, visible) {
   const tree = JSON.parse(JSON.stringify(layout()));
   const column = find(tree, COLUMN);
   if (!column) return;
-  let block = find(tree, BLOCK);
-  if (block?.content?.terminal === address) return;
-  if (!block) {
-    block = { id: BLOCK, type: "block" };
-    column.children = [...(column.children ?? []), block];
-  }
-  block.content = { terminal: address };
+  const block = find(column, BLOCK);
+  if (visible !== undefined) column.hidden = !visible;
+  if (!address) column.children = column.children.filter((c) => c.id !== BLOCK);
+  else if (block) block.content = { terminal: address };
+  else column.children.push({ id: BLOCK, type: "block", content: { terminal: address } });
   run("layout.set", { layout: tree });
 }
 
 export default class Workers extends View {
   init(_props, cx) {
-    this.count = null;
     this.toggle = Boolean(props()?.toggle);
     if (checking() || !this.toggle) return;
-    // Data sync, not animation: worker start/end needs no faster reaction than this.
-    cx.timer.every(1500, (cx) => { this.sync(); cx.notify(); });
-    this.sync();
+    this.watch = new Watch();
+    // Run outside render. A timer started during render can leave a layout command
+    // waiting for the next user action. Only request a redraw when the layout changes.
+    cx.timer.every(500, (cx) => this.sync(cx));
+    this.sync(cx);
   }
 
-  sync() {
-    const list = workers();
+  sync(cx) {
+    const space = spaces().find((s) => s.active);
+    const column = find(layout(), COLUMN);
+    if (!space || !column) return;
+    const list = workersIn(space, terminals(), panes());
     const shown = shownAddress();
-    if (list.length && !list.some((w) => w.address === shown)) pin(list[0].address);
-    // At start too: the column may have been left hidden (or shown) by the last session.
-    if (this.count === null || (this.count === 0) !== (list.length === 0)) {
-      run(list.length ? "layout.show" : "layout.hide", { id: COLUMN });
+    const { address, visible } = this.watch.update(space.id, list, shown);
+    if (address !== shown || (visible !== undefined && visible !== !column.hidden)) {
+      pin(address, visible);
+      cx.notify();
     }
-    this.count = list.length;
   }
 
   // Status-row chip: the worker count; a click shows or hides the watch column.
@@ -80,9 +78,16 @@ export default class Workers extends View {
 
   render() {
     const t = theme();
-    const list = workers();
-    if (this.toggle) return this.renderToggle(t, list);
+    const space = spaces().find((s) => s.active);
+    const list = space ? workersIn(space, terminals(), panes()) : [];
     const shown = shownAddress();
+    if (this.toggle) {
+      // Remember a click even if the user switches spaces before the next sync.
+      if (this.watch?.space === space?.id && shown && list.some((w) => w.address === shown)) {
+        this.watch.pins.set(space.id, shown);
+      }
+      return this.renderToggle(t, list);
+    }
     const dot = (s) => ({ working: t.working, blocked: t.blocked, error: t.blocked, done: t.done }[s] ?? t.idle);
     // A small icon button on a chip; stops the press so the chip's own click (pin) doesn't fire.
     const button = (id, icon, title, act) =>
@@ -99,7 +104,7 @@ export default class Workers extends View {
         return h_flex().id(`w-${w.address}`).flex_none().gap(6).items_center().pl(8).pr(4).py(3).rounded(6)
           .border(1).border_color(on ? t.accent : t.border).bg(on ? t.selected : t.surface)
           .hover((s) => s.bg(t.hover))
-          .on_click(() => pin(w.address))
+          .on_click(() => { if (!on) pin(w.address); })
           .child(div().w(7).h(7).rounded(4).bg(dot(w.status)))
           .child(div().text_color(on ? t.foreground : t.muted).child(w.name ?? w.address))
           .child(div().text_color(t.dim).child(w.program?.name ?? ""))

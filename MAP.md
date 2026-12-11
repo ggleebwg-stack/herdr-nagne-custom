@@ -7,7 +7,8 @@ Where everything is in this repository, where the installer puts it, and how the
 ```
 herdr-nagne-custom/
 ├── mods/                      herdr panels (JavaScript, gpui-kit)  -> ~/.config/herdr-app/mods/
-│   ├── workers/               worker chips + pins the chosen worker into the right column
+│   ├── workers/               worker chips and terminal for the current space
+│   │   ├── scope.mjs          follows parents to their tabs and remembers the pin per space
 │   │   ├── main.js
 │   │   ├── mod.json
 │   │   └── terminal.svg, x.svg
@@ -57,7 +58,9 @@ herdr-nagne-custom/
 ├── package.json               npx entry point, the files it ships, and "testedWith" (herdr-app, hc)
 ├── scripts/
 │   ├── compat-check.js        after a herdr update: do the mods load, do the commands and hc options still exist
-│   ├── test-agent-hook.js     tests nagne-agent-hook (needs a running herdr-core; writes under a made-up terminal)
+│   ├── test-agent-hook.js     tests nagne-agent-hook in a temporary home with a dedicated herdr-core
+│   ├── test-install.js        checks CLI options and update previews in a temporary home
+│   ├── test-workers.mjs       checks worker filtering, selection and visibility by space
 │   ├── test-link.js           tests herdr-link's bridge and dial on one computer, with stand-ins for Tailscale's forwarding and herdr-core
 │   ├── export.sh              this machine -> repo (writes the projects root back as ~/Projects)
 │   ├── paths.sh               shared paths and the list of mods, sourced by export.sh
@@ -86,7 +89,7 @@ root (row)
     ├── tabs                      tabs               (herdr)
     ├── work-body (row)
     │   ├── main                  the active tab's panes
-    │   ├── watch (column)        ← this kit; shown while a worker exists, Ctrl+Shift+A toggles
+    │   ├── watch (column)        ← this kit; opens for workers in the current space, Ctrl+Shift+A toggles
     │   │   ├── watch-bar         workers            ← this kit
     │   │   └── watch-agent       {terminal: <id>}   created and re-created by the workers mod
     │   └── panel                 files / changes    (herdr)
@@ -115,12 +118,12 @@ root (row)
 
 | Mod | Reads | Writes / runs | Shared state keys |
 |---|---|---|---|
-| workers | `terminals()`, `layout()` | `layout.set`, `layout.show` / `layout.hide` / `layout.toggle` (the watch column; only the status-row copy, since a hidden column's mod never starts), `terminal.peek`, `terminal.kill` | none |
-| status-plus | watches `~/.config/herdr-nagne/` (refreshes on change); `sessions/<core id>/*.jsonl` (this herdr-core only) + `hc server status` / `hc ls` / `hc get` to find agents to resume; `providers.json`, `~/.claude/.credentials.json` (macOS: keychain), `~/.codex/auth.json`, the OpenRouter key (`keyEnv` / `keyFile`) | HTTPS GET to `api.anthropic.com/api/oauth/usage`, `chatgpt.com/backend-api/wham/usage`, `openrouter.ai/api/v1/key`; runs `grok usage --json` | `status-plus.usage.<provider>` (last good answer), `status-plus.blocked.<provider>` (429 wait) |
+| workers | `terminals()`, `panes()`, `spaces()`, `layout()` | `layout.set` (pin and visibility), `layout.toggle` (manual override), `terminal.peek`, `terminal.kill` | none |
+| status-plus | watches `~/.config/herdr-nagne/` (refreshes on change); `sessions/<core id>/*.jsonl` (this herdr-core only) + `hc server status` / `hc ls` / `hc get` to find agents to resume; `providers.json`, `~/.claude/.credentials.json` (macOS: keychain), `~/.codex/auth.json`, the OpenRouter key (`keyEnv` / `keyFile`) | HTTPS GET to `api.anthropic.com/api/oauth/usage`, `chatgpt.com/backend-api/wham/usage`, `openrouter.ai/api/v1/key`; runs `grok usage --json` | `status-plus.lang` (en or ko), `status-plus.usage.<provider>` (last good answer), `status-plus.blocked.<provider>` (429 wait) |
 | providers | `~/.config/herdr-nagne/providers.json`, `openrouter.key`; runs `claude auth status`, `codex login status`, `opencode auth list`; reads whether `~/.grok/auth.json` holds a login | writes `providers.json` (one provider per line) and `openrouter.key`; `terminal.open` a tab with the CLI's login; runs the CLI's logout; `app.settings` (Machines) | clears `status-plus.usage.<provider>` when a login changes |
 | resume | shared `resume.candidates` | `hc get` (re-check the pane), `hc send <terminal> "claude --resume <id>"`, `pane.focus`; appends a dismiss line to `sessions/<core id>/<terminal>.jsonl` | `resume.sent`, `resume.candidates` |
 | scrollback | `hc read --lines 1000000 <terminal>`; herdr-core's `config.toml` (`%APPDATA%\herdr-core\` on Windows) | writes `history_mb` there on Save | none |
-| projects | folder names under `props.root` (PowerShell / `ls`), `spaces()`, `panes()` | `space.select`, `space.new` | `projects.hidden` |
+| projects | folder names under `props.root` (PowerShell / `ls`), `spaces()`, `panes()` | `space.select`, `space.new` | `projects.hidden`, reads `status-plus.lang` |
 | skills | `~/.claude/skills`, `<repo>/.claude/skills`, `~/.claude/plugins/installed_plugins.json` | `hc send --if idle <agent> "/skill args"` | none |
 | agent-folders | `agents()`, `terminals()`, `spaces()`, `panes()`, `layout()`; watches `~/.config/herdr-nagne/agents/<core id>/*.jsonl` (this herdr-core only, via `hc server status`) for Claude Code's subagents and wait reasons | `hc label <terminal> agentfolders.folder=…`, `pane.focus`, `terminal.peek`, `terminal.pin`, `layout.resize` | `agentFolders`, `sidebar.width`, `sidebar.collapsed` |
 
@@ -160,7 +163,7 @@ Shared state lives in herdr's `~/.config/herdr-app/shared.json`. The scripts nev
 ## Install and export flow
 
 ```
-   npx github:ggleebwg-stack/herdr-nagne-custom        scripts/export.sh
+   npx github:nagne-labs/herdr-nagne-custom        scripts/export.sh
  repo ───────────────────────────► machine   machine ─────────────────────────► repo
  mods/*            → ~/.config/herdr-app/mods/          (same paths, reversed)
  layouts/*.json    → ~/.config/herdr-app/layouts/       projects root → "~/Projects"

@@ -7,7 +7,8 @@
 ```
 herdr-nagne-custom/
 ├── mods/                  herdr 패널(JavaScript)              → ~/.config/herdr-app/mods/
-│   ├── workers/           워커 칩 + 고른 워커를 오른쪽 칸에 고정
+│   ├── workers/           스페이스별 워커 목록과 오른쪽 워커 칸
+│   │   └── scope.mjs     부모 터미널의 탭으로 워커를 구분하고 각 스페이스의 선택을 기억
 │   ├── status-plus/       상태바: 프로바이더별 사용량 칸, 새로고침, History·Skills 버튼
 │   ├── providers/         Providers 창: 켜고 끄기, 로그인·로그아웃, OpenRouter 키·모델 (Ctrl+Shift+U)
 │   ├── resume/            재부팅 뒤 "Resume agents" 목록 (status-plus의 Resume 칸이나 알림으로 열림)
@@ -37,7 +38,9 @@ herdr-nagne-custom/
 ├── package.json           npx 실행 진입점, 배포 파일 목록, "testedWith" (herdr-app, hc)
 ├── scripts/
 │   ├── compat-check.js    herdr 업데이트 후 점검: mod 로드, 명령과 hc 옵션이 그대로 있는지
-│   ├── test-agent-hook.js nagne-agent-hook 테스트 (herdr-core 실행 중이어야 함, 가짜 터미널 이름으로만 기록)
+│   ├── test-agent-hook.js 임시 홈과 전용 herdr-core로 에이전트 훅 검사
+│   ├── test-install.js    빈 임시 홈에서 설치기 옵션과 업데이트 미리보기 검사
+│   ├── test-workers.mjs   스페이스별 워커 목록과 선택, 표시 여부 검사
 │   ├── test-link.js       herdr-link 중계·연결 테스트 (한 컴퓨터 안에서, Tailscale 전달과 herdr-core는 대역)
 │   ├── export.sh          이 PC → 저장소 (프로젝트 경로는 ~/Projects로 바꿔 저장)
 │   ├── paths.sh           export.sh가 쓰는 경로와 mod 목록
@@ -63,7 +66,7 @@ root
     ├── tabs              herdr 기본
     ├── work-body
     │   ├── main          현재 탭의 패널
-    │   ├── watch         ← kit: 워커가 있을 때만 보임, Ctrl+Shift+A로 켜고 끔
+    │   ├── watch         ← kit: 현재 스페이스에 워커가 생기면 열림, Ctrl+Shift+A로 켜고 끔
     │   │   ├── watch-bar     workers mod
     │   │   └── watch-agent   고른 워커 터미널 (workers mod가 만들고 다시 만듦)
     │   └── panel         files / changes (herdr 기본)
@@ -97,6 +100,7 @@ herdr의 `~/.config/herdr-app/shared.json`에 저장됩니다. 설치·내보내
 | 키 | 내용 |
 |---|---|
 | `projects.hidden` | Projects에서 숨긴 폴더 이름 |
+| `status-plus.lang` | 사용량 칸과 Projects 숨김 버튼의 언어(`ko` 또는 `en`) |
 | `agentFolders` | 에이전트 폴더 구성 |
 | `status-plus.usage.<서비스>` | 마지막으로 받은 사용량 (Providers 창이 로그인 변화 시 지움) |
 | `status-plus.blocked.<서비스>` | 429 응답 뒤 다시 조회할 수 있는 시각 |

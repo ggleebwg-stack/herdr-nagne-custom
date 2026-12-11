@@ -41,7 +41,6 @@ const MODEL_COLOR = [[/fable|mythos/i, "#7c4ddb"], [/opus/i, "#b5532f"], [/sonne
 const TEXT = {
   en: {
     labels: { "5h": "5h", wk: "wk", key: "key" },
-    left: (d) => `${d} left`,
     used: (label, pct) => `${label}: ${pct}% used`,
     resets: (d) => `resets in ${d}`,
     gone: (pct) => `${pct}% of its time gone`,
@@ -50,7 +49,6 @@ const TEXT = {
   },
   ko: {
     labels: { "5h": "5시간", wk: "주간", key: "키 한도" },
-    left: (d) => `${d} 후 갱신`,
     used: (label, pct) => `${label}: ${pct}% 사용`,
     resets: (d) => `${d} 후 갱신`,
     gone: (pct) => `기간의 ${pct}% 경과`,
@@ -475,10 +473,11 @@ export default class StatusPlus extends View {
           .child(div().text_color(t.foreground).child(labelOf(w)))
           .child(div().w(BAR).h(7).rounded(4).flex_none().bg(t.border).overflow_hidden()
             .child(div().h(7).rounded(4).w(Math.max(used > 0 ? 3 : 0, Math.round((BAR * used) / 100))).bg(fill(used, w.label))))
-          .child(figure().text_color(t.foreground).when(used >= 90, (el) => el.font_semibold()).child(`${used}%`))
-          .when(w.label === "wk" && Number.isFinite(w.resetsAt), (el) => el.child(figure().text_color(t.foreground).child(say.left(untilText(w.resetsAt)))));
+          .child(figure().text_color(t.foreground).when(used >= 90, (el) => el.font_semibold()).child(`${used}%`));
       });
       if (u.note) body.push(div().text_color(t.foreground).child(u.note));
+      const week = u.windows.find((w) => w.label === "wk" && Number.isFinite(w.resetsAt));
+      if (week) body.push(figure().text_color(t.foreground).child(`(${untilText(week.resetsAt)})`));
       // The tooltip says each window in full: used, when it resets, how much of its time is gone,
       // and when it would run out if that is before the reset.
       const lines = u.windows.map((w) => {

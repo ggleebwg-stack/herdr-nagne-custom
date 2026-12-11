@@ -3,7 +3,7 @@
 **Run one agent, watch its sub-agents work beside it.**
 A layout, eight mods and a tiny launcher for [herdr](https://github.com/herdrdev/herdr-app) that turn it into a cockpit for supervising Claude Code, Codex, Grok, Hermes and OpenRouter agents, on this computer or on another one over Tailscale. Built and used daily on Windows; the macOS paths are written but less tested.
 
-[한국어 README](README.ko.md) · [Project map](MAP.md): every file, where it installs, how the pieces connect · [Releases](https://github.com/ggleebwg-stack/herdr-nagne-custom/releases): what changed in each version
+[한국어 README](README.ko.md) · [Project map](MAP.md): every file, where it installs, how the pieces connect · [Releases](https://github.com/nagne-labs/herdr-nagne-custom/releases): what changed in each version
 
 ![The supervisor layout: an agent that started two read-only workers on the left, the live worker column on the right, the Agents list with its states at the bottom left, the status bar with each provider's usage](docs/supervisor.png)
 
@@ -14,14 +14,14 @@ A layout, eight mods and a tiny launcher for [herdr](https://github.com/herdrdev
 You need [herdr](https://herdr.dev) and [Node.js](https://nodejs.org). In any terminal:
 
 ```
-npx github:ggleebwg-stack/herdr-nagne-custom
+npx github:nagne-labs/herdr-nagne-custom
 ```
 
 Then press `Ctrl+Shift+L` (`Cmd+Shift+L` on macOS) in herdr until the **supervisor** layout shows.
 
 To update, run the same line again. It fetches the newest version, replaces only the files that changed and prints what it did, for example `Updated from 0.3.0 to 0.3.1: skills, explore.md` or `Already up to date`. Your projects folder, `providers.json`, key bindings and hooks are kept, and each replaced file is moved to `~/.herdr-config-backup/<time>/`. Add `--dry-run` to see what would change first. Options and manual steps: [Install](#install).
 
-What changed in each version is in the [Releases](https://github.com/ggleebwg-stack/herdr-nagne-custom/releases).
+What changed in each version is in the [Releases](https://github.com/nagne-labs/herdr-nagne-custom/releases).
 
 ---
 
@@ -29,7 +29,7 @@ What changed in each version is in the [Releases](https://github.com/ggleebwg-st
 
 ### Worker column
 
-The `supervisor` layout is herdr's main layout plus a column on the right for **sub-agents** (workers). It opens by itself when an agent starts a worker and closes when the last one ends. The `workers` mod puts a chip for each live worker at the top of the column. Click one to watch its terminal live below, or use its peek and kill buttons. **Workers N** at the right end of the status bar, or `Ctrl+Shift+A`, opens and closes the column. Start workers with [`hw`](#supervising-workers).
+The `supervisor` layout is herdr's main layout plus a column on the right for **sub-agents** (workers). It lists workers from every tab in the current space, opens when its first worker starts and closes when the last one ends. Switch back to a space to see its last selected worker if it is still running. A worker with no parent pane stays available in every space so you can still find and stop it. The `workers` mod puts a chip for each live worker at the top of the column. Click one to watch its terminal live below, or use its peek and kill buttons. **Workers N** at the right end of the status bar, or `Ctrl+Shift+A`, opens and closes the column. Start workers with [`hw`](#supervising-workers).
 
 ### Agents you can read at a glance
 
@@ -47,7 +47,7 @@ So do the **subagents Claude Code runs inside itself** (its Agent tool). They ha
 
 ![Status bar: a Resume chip with its x, Claude and Codex usage bars, the Workers 2 toggle](docs/status-bar.png)
 
-The `status-plus` mod adds a **usage chip per provider**: a dot in the provider's color (Claude clay, Codex green, Grok black, or white in a dark theme, OpenRouter indigo), its name, then each limit as a label, a bar and the share used. Claude and Codex show the 5-hour and weekly limits (Claude adds one for each model with its own weekly limit, such as Fable, with its bar in the model's color), OpenRouter shows the key's credit, and Grok shows what its CLI reports. Codex's limits are named from their length, so an account with a weekly limit only shows one weekly bar. A bar is in its provider's color, turns yellow from 80% and red from 90%, where the number also turns bold; the weekly one shows when it resets. Numbers and reset times are in the terminal's font (`"font"` in herdr's `settings.json`), so the digits keep their width as they change. Hover a chip for the pace: how much of each window's time is gone, and when it would run out if that is before the reset. The labels follow the computer's display language (English, Korean). Usage is asked again every five minutes, and within 30 seconds after a CLI signs in as someone else or a limit resets. The **Resume N agents** chip appears after a reboot ([below](#resume-after-a-reboot)); its **×** dismisses them all.
+The `status-plus` mod adds a **usage chip per provider**: a dot in the provider's color (Claude clay, Codex green, Grok black, or white in a dark theme, OpenRouter indigo), its name, then each limit as a label, a bar and the share used. Claude and Codex show the 5-hour and weekly limits (Claude adds one for each model with its own weekly limit, such as Fable, with its bar in the model's color), OpenRouter shows the key's credit, and Grok shows what its CLI reports. Codex's limits are named from their length, so an account with a weekly limit only shows one weekly bar. A bar is in its provider's color, turns yellow from 80% and red from 90%, where the number also turns bold. The time until the weekly reset appears at the end of the chip, for example `(4d 21h)`. Numbers and reset times are in the terminal's font (`"font"` in herdr's `settings.json`), so the digits keep their width as they change. Hover a chip for the pace: how much of each window's time is gone, and when it would run out if that is before the reset. The labels follow the computer's display language (English, Korean). Usage is asked again every five minutes, and within 30 seconds after a CLI signs in as someone else or a limit resets. The **Resume N agents** chip appears after a reboot ([below](#resume-after-a-reboot)); its **×** dismisses them all.
 
 ### Providers window
 
@@ -73,7 +73,7 @@ How much herdr-core keeps per terminal is set at the bottom of that window (**Ke
 
 <img src="docs/projects-missing.png" width="268" alt="Projects list saying its folder was not found, with the command that sets it">
 
-The `projects` mod lists your project folders in the sidebar, newest first. Clicking a folder jumps to the space already working there, or opens one. Hover × hides a folder; nothing on disk is touched. If the folder it lists doesn't exist (say, on a new computer), it says so and shows the command that sets it.
+The `projects` mod lists your project folders in the sidebar, newest first. Clicking a folder jumps to the space already working there, or opens one. Hover × hides a folder; nothing on disk is touched. If the folder it lists doesn't exist (say, on a new computer), it says so and shows the command that sets it. Click **Hidden N** (**숨김 N** in Korean) to see the folders you have hidden.
 
 ### Also in the kit
 
@@ -114,13 +114,15 @@ You only need the agents you plan to use. A provider that isn't logged in shows 
 Run these in any terminal (PowerShell, Git Bash, macOS Terminal). It needs Node.js 18 or later:
 
 ```bash
-npx github:ggleebwg-stack/herdr-nagne-custom --dry-run   # prints every file it would add or replace
-npx github:ggleebwg-stack/herdr-nagne-custom             # replaced files are moved to ~/.herdr-config-backup/<time>/, never deleted
-npx github:ggleebwg-stack/herdr-nagne-custom --projects-root ~/Code --keys --claude-hooks   # also do steps 1, 2 and 4 below
+npx github:nagne-labs/herdr-nagne-custom --dry-run   # prints every file it would add or replace
+npx github:nagne-labs/herdr-nagne-custom             # replaced files are moved to ~/.herdr-config-backup/<time>/, never deleted
+npx github:nagne-labs/herdr-nagne-custom --projects-root ~/Code --keys --claude-hooks   # also do steps 1, 2 and 4 below
 ```
 
 | Option | What it does |
 |---|---|
+| `--help`, `-h` | list the options and exit |
+| `--dry-run` | preview changes without writing files |
 | `--projects-root <dir>` | sets the Projects list's folder in the supervisor layout. Without it, an update keeps the folder you set before; a fresh install uses `~/Projects` and warns if it doesn't exist |
 | `--keys` | adds the bindings in `keys.snippet.json` to `~/.config/herdr-app/keys.json`. On Windows it also binds Ctrl+V to image paste in `~/.claude/keybindings.json`: Claude Code there pastes images with Alt+V, so Ctrl+V with an image copied did nothing. A key you already bound to something else is kept and listed |
 | `--claude-hooks` | adds the kit's Claude Code hooks to `~/.claude/settings.json`, each once: the resume hook (SessionStart, SessionEnd) and the agent hook that reports subagents and why an agent waits (SessionStart, SessionEnd, SubagentStart, SubagentStop, Stop, PermissionRequest, PreToolUse for questions and plans, Elicitation). Your other hooks stay |
@@ -130,7 +132,7 @@ npx github:ggleebwg-stack/herdr-nagne-custom --projects-root ~/Code --keys --cla
 
 Files edited by `--keys` and `--claude-hooks` are copied to the same backup folder first. After copying, the installer runs `herdr-app check` on each mod and reports any that fail.
 
-Add `#v0.4.8` to the end to install a given release. There is nothing to clone.
+Append `#v0.7.0` to the repository name to install a specific release. There is nothing to clone.
 
 The installer copies:
 

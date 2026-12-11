@@ -45,7 +45,8 @@ function toolSummary(name, input) {
     const program = /^[\w.@+~:\\/-]+$/.test(word) ? word.split(/[\\/]/).pop() : "";
     if (/^[\w.@+-]{1,40}$/.test(program)) about = program;
   } else if (typeof file === "string") {
-    about = path.basename(file);
+    // Tool paths may come from another OS. Accept both separators on every host.
+    about = path.win32.basename(file);
   } else if (typeof i.url === "string") {
     try { about = new URL(i.url).hostname; } catch { /* not a URL */ }
   }

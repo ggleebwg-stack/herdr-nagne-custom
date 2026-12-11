@@ -2,7 +2,7 @@
 # and collect workers. Inside the sandbox (Windows "elevated" in particular) hc is denied the
 # herdr-core pipe, so hw starts nothing. Only what supervising needs is allowed: hw starts a
 # read-only worker template; hc ls/get/wait/read only look. hc exec/send/keys stay sandboxed.
-# Installed as ~/.codex/rules/herdr-nagne.rules by: npx github:ggleebwg-stack/herdr-nagne-custom --codex-rules
+# Installed as ~/.codex/rules/herdr-nagne.rules by: npx github:nagne-labs/herdr-nagne-custom --codex-rules
 prefix_rule(pattern=["hw"], decision="allow")
 prefix_rule(pattern=["hc", "ls"], decision="allow")
 prefix_rule(pattern=["hc", "get"], decision="allow")

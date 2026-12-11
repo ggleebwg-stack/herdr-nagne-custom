@@ -1,17 +1,36 @@
-// Tests for nagne-agent-hook. Needs a running herdr-core; writes only under a made-up terminal
-// (tzz9) and removes it. Usage: node scripts/test-agent-hook.js [path to hook]
-const { spawnSync, spawn } = require('child_process');
+// node scripts/test-agent-hook.js [path to hook] — starts its own core and keeps all writes
+// in a temporary home. Keep the socket path short enough for macOS.
+const { spawnSync, spawn, execFileSync } = require('child_process');
 const fs = require('fs'), os = require('os'), path = require('path');
 const hook = process.argv[2] || path.join(__dirname, '..', 'nagne-agent-hook');
-const core = JSON.parse(spawnSync('hc', ['server', 'status', '--json'], { encoding: 'utf8' }).stdout).core.id;
+const tmp = fs.mkdtempSync(path.join(process.platform === 'darwin' ? '/tmp' : os.tmpdir(), 'hn-'));
+const ENV = { ...process.env };
+for (const name of Object.keys(ENV)) if (/^HC_/i.test(name)) delete ENV[name];
+Object.assign(ENV, {
+  HOME: tmp, USERPROFILE: tmp, APPDATA: path.join(tmp, 'roaming'), LOCALAPPDATA: path.join(tmp, 'local'),
+  HC_SESSION: 'test' + require('crypto').randomBytes(4).toString('hex'), CLAUDE_CODE_ENTRYPOINT: 'cli',
+});
+for (const key of ['CONFIG_HOME', 'DATA_HOME', 'STATE_HOME', 'CACHE_HOME', 'RUNTIME_DIR']) {
+  ENV['XDG_' + key] = path.join(tmp, key);
+  fs.mkdirSync(ENV['XDG_' + key], { mode: 0o700 });
+}
+const server = (action) => execFileSync('hc', ['server', action, '--json'], { env: ENV, encoding: 'utf8', timeout: 15000 });
+let started = false;
+process.once('exit', () => {
+  try { if (started) server('stop'); }
+  finally { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 3 }); }
+});
+server('start');
+started = true;
+const core = JSON.parse(server('status')).core.id;
+if (!/^[0-9a-f]{8,64}$/.test(core)) throw Error('Missing test core id');
 const T = 'tzz9';
-const file = path.join(os.homedir(), '.config/herdr-nagne/agents', core, `${T}.jsonl`);
-try { fs.unlinkSync(file); } catch {}
+ENV.HC_TERMINAL_ID = T;
+const file = path.join(tmp, '.config/herdr-nagne/agents', core, `${T}.jsonl`);
 const base = { session_id: 's', transcript_path: 'C:/Users/x/.claude/projects/p/s.jsonl', cwd: 'C:/x' };
-const ENV = { HC_TERMINAL_ID: T, CLAUDE_CODE_ENTRYPOINT: 'cli' };
 const send = (d, env = {}) => spawnSync(process.execPath, [hook], {
   input: typeof d === 'string' ? d : JSON.stringify({ ...base, ...d }),
-  env: { ...process.env, ...ENV, ...env }, encoding: 'utf8',
+  env: { ...ENV, ...env }, encoding: 'utf8',
 });
 const text = () => { try { return fs.readFileSync(file, 'utf8'); } catch { return ''; } };
 const rows = () => text().trim().split('\n').filter(Boolean).map((l) => JSON.parse(l));
@@ -33,6 +52,8 @@ send({ hook_event_name: 'PermissionRequest', tool_name: 'Bash', tool_input: { co
 ok('odd program name: tool only', rows().at(-1).what === 'Bash', rows().at(-1).what);
 send({ hook_event_name: 'PermissionRequest', tool_name: 'Edit', tool_input: { file_path: 'C:\\secret\\dir\\config.json', new_string: 'password=1' } });
 ok('file shown by base name', rows().at(-1).what === 'Edit: config.json', rows().at(-1).what);
+send({ hook_event_name: 'PermissionRequest', tool_name: 'Edit', tool_input: { file_path: '/secret/dir/settings.json' } });
+ok('POSIX file shown by base name', rows().at(-1).what === 'Edit: settings.json', rows().at(-1).what);
 send({ hook_event_name: 'PermissionRequest', tool_name: 'WebFetch', tool_input: { url: 'https://user:pw@example.com/a?token=1' } });
 ok('url keeps the host only', rows().at(-1).what === 'WebFetch: example.com', rows().at(-1).what);
 send({ hook_event_name: 'PreToolUse', tool_name: 'AskUserQuestion', tool_input: { questions: [{ question: 'Which DB holds the secret plan?', header: 'Database' }] } });
@@ -103,7 +124,7 @@ fs.writeFileSync(file, JSON.stringify({ e: 'sub+', id: 'l1', type: 'Explore', at
 fs.mkdirSync(file + '.lock');
 const keep = setInterval(() => { try { fs.utimesSync(file + '.lock', new Date(), new Date()); } catch {} }, 500);
 const held = (d) => new Promise((done) => {
-  const c = spawn(process.execPath, [hook], { env: { ...process.env, ...ENV }, stdio: ['pipe', 'ignore', 'ignore'] });
+  const c = spawn(process.execPath, [hook], { env: ENV, stdio: ['pipe', 'ignore', 'ignore'] });
   c.stdin.end(JSON.stringify({ ...base, ...d }));
   c.on('exit', done);
 });
@@ -134,7 +155,7 @@ ok('bad json: exit 0 silent', r.status === 0 && !r.stdout && !r.stderr && text()
 const N = 12;
 let left = N;
 for (let i = 0; i < N; i++) {
-  const c = spawn(process.execPath, [hook], { env: { ...process.env, ...ENV }, stdio: ['pipe', 'ignore', 'ignore'] });
+  const c = spawn(process.execPath, [hook], { env: ENV, stdio: ['pipe', 'ignore', 'ignore'] });
   c.stdin.end(JSON.stringify({ ...base, hook_event_name: 'SubagentStart', agent_id: 'p' + i, agent_type: 'Explore' }));
   c.on('exit', () => {
     if (--left) return;
