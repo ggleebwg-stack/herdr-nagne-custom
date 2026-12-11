@@ -3,7 +3,7 @@
 **에이전트 하나를 돌리면서, 그 하위 에이전트들이 일하는 모습을 옆에서 본다.**
 [herdr](https://github.com/herdrdev/herdr-app)를 Claude Code·Codex·Grok·Hermes·OpenRouter 에이전트 감독용 화면으로 바꾸는 레이아웃 하나, mod 여덟 개, 작은 실행기입니다. 이 컴퓨터뿐 아니라 Tailscale로 연결한 다른 컴퓨터의 에이전트도 다룹니다. Windows에서 매일 쓰며 만들었습니다. macOS 경로도 넣었지만 덜 검증됐습니다.
 
-[English README](README.md) · [프로젝트 지도](MAP.ko.md): 파일 구성, 설치 위치, 연결 구조 · [Releases](https://github.com/ggleebwg-stack/herdr-nagne-custom/releases): 버전별 변경 내역
+[English README](README.md) · [프로젝트 지도](MAP.ko.md): 파일 구성, 설치 위치, 연결 구조 · [Releases](https://github.com/nagne-labs/herdr-nagne-custom/releases): 버전별 변경 내역
 
 ![supervisor 레이아웃: 왼쪽은 워커 두 개를 띄운 에이전트, 오른쪽은 실시간 워커 칸, 왼쪽 아래는 상태별 Agents 목록, 맨 아래는 프로바이더별 사용량이 있는 상태바](docs/supervisor.png)
 
@@ -14,14 +14,14 @@
 [herdr](https://herdr.dev)와 [Node.js](https://nodejs.org)가 있으면, 아무 터미널에서:
 
 ```
-npx github:ggleebwg-stack/herdr-nagne-custom
+npx github:nagne-labs/herdr-nagne-custom
 ```
 
 설치 후 herdr에서 `Ctrl+Shift+L`(macOS는 `Cmd+Shift+L`)을 눌러 **supervisor** 레이아웃으로 바꾸면 끝입니다.
 
 업데이트는 같은 명령을 다시 실행하면 됩니다. 최신 버전을 받아 와서 바뀐 파일만 교체하고, `Updated from 0.3.0 to 0.3.1: skills, explore.md`나 `Already up to date`처럼 결과를 알려 줍니다. 프로젝트 폴더, `providers.json`, 단축키, 훅은 유지되고, 교체된 파일은 `~/.herdr-config-backup/<시각>/`으로 옮겨 둡니다. 무엇이 바뀔지 먼저 보려면 `--dry-run`을 붙이세요. 옵션과 수동 설정은 아래 [설치](#설치)에 있습니다.
 
-버전별 변경 내역은 [Releases](https://github.com/ggleebwg-stack/herdr-nagne-custom/releases)에 있습니다.
+버전별 변경 내역은 [Releases](https://github.com/nagne-labs/herdr-nagne-custom/releases)에 있습니다.
 
 ---
 
@@ -29,7 +29,7 @@ npx github:ggleebwg-stack/herdr-nagne-custom
 
 ### 워커 칸
 
-`supervisor` 레이아웃은 herdr 기본 레이아웃 오른쪽에 **하위 에이전트**(워커) 칸을 더한 것입니다. 에이전트가 워커를 띄우면 저절로 열리고, 모두 끝나면 닫힙니다. `workers` mod가 칸 위쪽에 실행 중인 워커마다 칩을 붙입니다. 칩을 누르면 그 워커 화면이 아래에 실시간으로 보이고, 칩마다 미리보기와 종료 버튼이 있습니다. 상태바 오른쪽 끝의 **Workers N**이나 `Ctrl+Shift+A`로 칸을 열고 닫습니다. 워커는 [`hw`](#워커-감독)로 띄웁니다.
+`supervisor` 레이아웃은 herdr 기본 레이아웃 오른쪽에 **하위 에이전트**(워커) 칸을 더한 것입니다. 현재 스페이스의 에이전트가 띄운 워커를 모든 탭에서 모아 보여 줍니다. 첫 워커가 뜨면 열리고 마지막 워커가 끝나면 닫힙니다. 스페이스를 옮겼다가 돌아오면 마지막으로 선택한 워커가 아직 실행 중일 때 그 화면으로 돌아갑니다. 부모 터미널의 탭을 찾을 수 없는 워커는 어느 스페이스에서든 확인하고 종료할 수 있습니다. `workers` mod가 칸 위쪽에 실행 중인 워커마다 칩을 붙입니다. 칩을 누르면 그 워커 화면이 아래에 실시간으로 보이고, 칩마다 미리보기와 종료 버튼이 있습니다. 상태바 오른쪽 끝의 **Workers N**이나 `Ctrl+Shift+A`로 칸을 열고 닫습니다. 워커는 [`hw`](#워커-감독)로 띄웁니다.
 
 ### 한눈에 보이는 에이전트 상태
 
@@ -47,7 +47,7 @@ npx github:ggleebwg-stack/herdr-nagne-custom
 
 ![상태바: ×가 달린 Resume 칸, Claude·Codex 사용량 막대, Workers 2 토글](docs/status-bar.png)
 
-`status-plus` mod가 **프로바이더별 사용량 칸**을 더합니다. 칸은 프로바이더 대표색 점(Claude 클레이, Codex 초록, Grok 검정·다크 테마에서는 흰색, OpenRouter 남색), 이름, 그리고 한도별 이름·막대·사용률로 이루어집니다. Claude·Codex는 5시간·주간 한도(Claude는 Fable처럼 주간 한도가 따로 있는 모델마다 하나 더, 막대는 그 모델 색), OpenRouter는 키 잔액, Grok은 CLI가 알려주는 값을 보여줍니다. Codex 한도는 창의 길이로 이름을 붙이므로, 주간 한도만 있는 계정은 주간 막대 하나만 나옵니다. 막대는 프로바이더 대표색이고 80% 이상이면 노랑, 90% 이상이면 빨강이 되며, 90%부터는 숫자도 굵어집니다. 주간 막대 옆에는 초기화까지 남은 시간이 보입니다. 숫자와 남은 시간은 터미널 글꼴(herdr `settings.json`의 `"font"`)로 나와서, 값이 바뀌어도 자리 폭이 그대로입니다. 칸에 마우스를 올리면 사용 속도가 나옵니다. 창마다 시간이 얼마나 지났는지, 초기화 전에 바닥난다면 언제인지입니다. 글자는 컴퓨터 표시 언어를 따릅니다(한국어, 영어). 사용량은 5분마다 다시 조회하고, CLI 로그인 계정이 바뀌거나 한도가 초기화되면 30초 안에 다시 조회합니다. **Resume N agents** 칸은 재부팅 뒤에 나타나고([아래](#재부팅-뒤-이어가기)), **×**를 누르면 전부 넘기고 숨깁니다.
+`status-plus` mod가 **프로바이더별 사용량 칸**을 더합니다. 칸은 프로바이더 대표색 점(Claude 클레이, Codex 초록, Grok 검정·다크 테마에서는 흰색, OpenRouter 남색), 이름, 그리고 한도별 이름·막대·사용률로 이루어집니다. Claude·Codex는 5시간·주간 한도(Claude는 Fable처럼 주간 한도가 따로 있는 모델마다 하나 더, 막대는 그 모델 색), OpenRouter는 키 잔액, Grok은 CLI가 알려주는 값을 보여줍니다. Codex 한도는 창의 길이로 이름을 붙이므로, 주간 한도만 있는 계정은 주간 막대 하나만 나옵니다. 막대는 프로바이더 대표색이고 80% 이상이면 노랑, 90% 이상이면 빨강이 되며, 90%부터는 숫자도 굵어집니다. 각 칸의 맨 끝에는 주간 한도가 초기화될 때까지 남은 시간이 `(4d 21h)`처럼 보입니다. 숫자와 남은 시간은 터미널 글꼴(herdr `settings.json`의 `"font"`)로 나와서, 값이 바뀌어도 자리 폭이 그대로입니다. 칸에 마우스를 올리면 사용 속도가 나옵니다. 창마다 시간이 얼마나 지났는지, 초기화 전에 바닥난다면 언제인지입니다. 글자는 컴퓨터 표시 언어를 따릅니다(한국어, 영어). 사용량은 5분마다 다시 조회하고, CLI 로그인 계정이 바뀌거나 한도가 초기화되면 30초 안에 다시 조회합니다. **Resume N agents** 칸은 재부팅 뒤에 나타나고([아래](#재부팅-뒤-이어가기)), **×**를 누르면 전부 넘기고 숨깁니다.
 
 ### Providers 창
 
@@ -73,7 +73,7 @@ herdr-core가 터미널마다 얼마나 보관할지는 그 창 아래쪽(**Keep
 
 <img src="docs/projects-missing.png" width="268" alt="Projects 목록이 폴더를 찾지 못했다고 알리고, 폴더를 정하는 명령을 보여 줌">
 
-`projects` mod는 왼쪽에 프로젝트 폴더 목록을 최근 수정 순으로 보여줍니다. 클릭하면 그 폴더에서 작업 중인 Space로 가고, 없으면 새로 엽니다. ×로 목록에서 숨길 수 있고, 디스크의 폴더는 건드리지 않습니다. 정해 둔 폴더가 없으면(새 컴퓨터 등) 그렇다고 알리고 폴더를 정하는 명령을 보여 줍니다.
+`projects` mod는 왼쪽에 프로젝트 폴더 목록을 최근 수정 순으로 보여줍니다. 클릭하면 그 폴더에서 작업 중인 Space로 가고, 없으면 새로 엽니다. ×로 목록에서 숨길 수 있고, 디스크의 폴더는 건드리지 않습니다. 숨긴 폴더를 다시 보려면 **숨김 N**(영어 환경에서는 **Hidden N**)을 누르세요. 정해 둔 폴더가 없으면(새 컴퓨터 등) 그렇다고 알리고 폴더를 정하는 명령을 보여 줍니다.
 
 ### 그 밖의 구성
 
@@ -114,13 +114,15 @@ herdr-core가 터미널마다 얼마나 보관할지는 그 창 아래쪽(**Keep
 아무 터미널(PowerShell, Git Bash, macOS 터미널)에서 실행합니다. Node.js 18 이상이 필요합니다.
 
 ```bash
-npx github:ggleebwg-stack/herdr-nagne-custom --dry-run   # 추가·교체될 파일을 먼저 보여줌
-npx github:ggleebwg-stack/herdr-nagne-custom             # 교체되는 파일은 ~/.herdr-config-backup/<시각>/ 으로 옮겨 둠(삭제 안 함)
-npx github:ggleebwg-stack/herdr-nagne-custom --projects-root ~/Code --keys --claude-hooks   # 아래 4단계의 1·2·4번까지 처리
+npx github:nagne-labs/herdr-nagne-custom --dry-run   # 추가·교체될 파일을 먼저 보여줌
+npx github:nagne-labs/herdr-nagne-custom             # 교체되는 파일은 ~/.herdr-config-backup/<시각>/ 으로 옮겨 둠(삭제 안 함)
+npx github:nagne-labs/herdr-nagne-custom --projects-root ~/Code --keys --claude-hooks   # 아래 4단계의 1·2·4번까지 처리
 ```
 
 | 옵션 | 하는 일 |
 |---|---|
+| `--help`, `-h` | 설치 옵션과 사용법을 보여 주고 종료합니다 |
+| `--dry-run` | 파일을 변경하지 않고 예상 변경 내역을 보여 줍니다 |
 | `--projects-root <폴더>` | supervisor 레이아웃의 Projects 목록 폴더를 정합니다. 옵션이 없으면 업데이트할 때 이전에 정한 폴더를 그대로 두고, 처음 설치할 때는 `~/Projects`를 쓰되 그 폴더가 없으면 경고합니다 |
 | `--keys` | `keys.snippet.json`의 단축키를 `~/.config/herdr-app/keys.json`에 추가합니다. Windows에서는 `~/.claude/keybindings.json`에 Ctrl+V 이미지 붙여넣기도 추가합니다. Windows의 Claude Code는 이미지를 Alt+V로 붙여서, 이미지를 복사하고 Ctrl+V를 눌러도 반응이 없었습니다. 이미 다른 동작에 쓰는 키는 그대로 두고 목록으로 알려 줍니다 |
 | `--claude-hooks` | 키트의 Claude Code 훅을 `~/.claude/settings.json`에 한 번씩만 덧붙입니다. 이어가기 훅(SessionStart·SessionEnd)과, 서브에이전트와 대기 이유를 알려 주는 에이전트 훅(SessionStart·SessionEnd·SubagentStart·SubagentStop·Stop·PermissionRequest·질문과 계획용 PreToolUse·Elicitation)입니다. 기존 훅은 그대로입니다 |
@@ -130,7 +132,7 @@ npx github:ggleebwg-stack/herdr-nagne-custom --projects-root ~/Code --keys --cla
 
 `--keys`, `--claude-hooks`로 고치는 파일은 먼저 같은 백업 폴더에 복사해 둡니다. 복사가 끝나면 mod마다 `herdr-app check`를 돌려 실패한 것을 알려 줍니다.
 
-특정 릴리스를 설치하려면 끝에 `#v0.4.8`를 붙입니다. 저장소를 받을 필요는 없습니다.
+특정 릴리스를 설치하려면 저장소 이름 뒤에 `#v0.7.0`을 붙입니다. 저장소를 받을 필요는 없습니다.
 
 설치 스크립트가 복사하는 위치:
 
@@ -311,7 +313,7 @@ History 버튼과 `Ctrl+Shift+H`는 [plutotw/herdr-main-usage](https://github.co
 
 ## 기여
 
-버그 제보, 아이디어, PR 모두 환영합니다. 체크아웃에서 실행하고 변경을 확인하는 법은 [CONTRIBUTING.md](CONTRIBUTING.md)(영문)에, 작게 시작할 곳은 [good first issue](https://github.com/ggleebwg-stack/herdr-nagne-custom/labels/good%20first%20issue)에 있습니다.
+버그 제보, 아이디어, PR 모두 환영합니다. 체크아웃에서 실행하고 변경을 확인하는 법은 [CONTRIBUTING.md](CONTRIBUTING.md)(영문)에, 작게 시작할 곳은 [good first issue](docs/good-first-issues.md)에 있습니다.
 
 ## 라이선스
 

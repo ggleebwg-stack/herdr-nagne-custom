@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Install the kit on this machine: mods, the supervisor layout, worker templates, hw and the
-// two Claude Code hook scripts. Run it with  npx github:ggleebwg-stack/herdr-nagne-custom [--dry-run]
+// two Claude Code hook scripts. Run it with  npx github:nagne-labs/herdr-nagne-custom [--dry-run]
 // Anything it replaces is moved first to ~/.herdr-config-backup/<time>/ (nothing is deleted).
 // providers.json and herdr's settings.json are yours: it never edits them. keys.json and
 // ~/.claude/settings.json are edited only with --keys / --claude-hooks, after a backup copy (on
@@ -16,22 +16,42 @@ const path = require("path");
 const { spawnSync } = require("child_process");
 const { ask: cmd, drift } = require("./compat");
 
-const USAGE = "usage: npx github:ggleebwg-stack/herdr-nagne-custom [--dry-run] [--projects-root <dir>] [--keys] [--claude-hooks] [--codex-rules] [--hermes-status] [--history-mb <MB>]";
+const USAGE = "usage: npx github:nagne-labs/herdr-nagne-custom [--help] [--dry-run] [--projects-root <dir>] [--keys] [--claude-hooks] [--codex-rules] [--hermes-status] [--history-mb <MB>]";
+const HELP = `${USAGE}
+
+  -h, --help             Show these options and exit.
+  --dry-run              Preview changes without writing any files.
+  --projects-root <dir>  List folders under <dir> in Projects.
+  --keys                 Add missing shortcuts and enable Claude image paste on Windows.
+  --claude-hooks         Install hooks for Resume, subagents and approval prompts.
+  --codex-rules          Let Codex run hw and read-only hc commands outside its sandbox.
+  --hermes-status        Install and enable the Hermes agent status plugin.
+  --history-mb <MB>      Keep 1 to 500 MB of history per new terminal.`;
+function usageError(message) {
+  console.error(`${message}\n${USAGE}`);
+  process.exit(2);
+}
 const opt = { dry: false, root: null, keys: false, hooks: false, codexRules: false, hermes: false, historyMb: null };
 for (let i = 2; i < process.argv.length; i++) {
   const a = process.argv[i];
+  if (a === "--help" || a === "-h") {
+    console.log(HELP);
+    process.exit(0);
+  }
   if (a === "--dry-run") opt.dry = true;
   else if (a === "--keys") opt.keys = true;
   else if (a === "--claude-hooks") opt.hooks = true;
   else if (a === "--codex-rules") opt.codexRules = true;
   else if (a === "--hermes-status") opt.hermes = true;
-  else if (a === "--projects-root" && process.argv[i + 1]) opt.root = process.argv[++i];
-  else if (a.startsWith("--projects-root=")) opt.root = a.slice("--projects-root=".length);
-  else if (a === "--history-mb" && /^\d+$/.test(process.argv[i + 1] || "") && +process.argv[i + 1] >= 1 && +process.argv[i + 1] <= 500) opt.historyMb = +process.argv[++i];
-  else {
-    console.error(`unknown option ${a}\n${USAGE}`);
-    process.exit(2);
-  }
+  else if (a === "--projects-root" || a.startsWith("--projects-root=")) {
+    const dir = a === "--projects-root" ? process.argv[++i] : a.slice("--projects-root=".length);
+    if (!dir?.trim() || (a === "--projects-root" && dir.startsWith("-"))) usageError("--projects-root needs a folder");
+    opt.root = dir;
+  } else if (a === "--history-mb") {
+    const mb = process.argv[++i];
+    if (!/^\d+$/.test(mb ?? "") || +mb < 1 || +mb > 500) usageError("--history-mb needs a whole number from 1 to 500");
+    opt.historyMb = +mb;
+  } else usageError(`unknown option ${a}`);
 }
 const DRY = opt.dry;
 
@@ -247,23 +267,20 @@ if (opt.historyMb) {
   const line = `history_mb = ${opt.historyMb}`;
   const text = KEY.test(top) ? top.replace(KEY, line) + (old || "").slice(top.length) : `${line}\n${old || ""}`;
   if (text === old) unchanged++;
-  else if (DRY) console.log(`would set ${line} in ${CORE_CONFIG}`);
   else {
-    if (old !== null) backupCopy(CORE_CONFIG);
-    else replaced++;
-    fs.mkdirSync(path.dirname(CORE_CONFIG), { recursive: true });
-    fs.writeFileSync(CORE_CONFIG, text);
     changedNames.push("config.toml");
+    if (DRY) console.log(`would set ${line} in ${CORE_CONFIG}`);
+    else {
+      if (old !== null) backupCopy(CORE_CONFIG);
+      fs.mkdirSync(path.dirname(CORE_CONFIG), { recursive: true });
+      fs.writeFileSync(CORE_CONFIG, text);
+    }
   }
 }
 
 const providers = path.join(NAGNE, "providers.json");
 if (fs.existsSync(providers)) console.log(`kept your ${providers}`);
-else if (DRY) console.log(`would add ${providers}`);
-else {
-  fs.mkdirSync(NAGNE, { recursive: true });
-  fs.copyFileSync(path.join(REPO, "providers.example.json"), providers);
-}
+else put(path.join(REPO, "providers.example.json"), providers);
 
 // Key bindings and the Claude Code hooks: always look, so the "Next" list only names what is still
 // missing; write only with --keys / --claude-hooks. A key you bound to something else is kept.
@@ -405,5 +422,5 @@ console.log(`
 ${headline}${replaced && !DRY ? ` Replaced and edited files are backed up in ${BK}` : ""}
 ${onPath ? "" : `Add ${BIN} to your PATH so hw is found.\n`}${hermesNote ? `${hermesNote}\n` : ""}${noGitBash ?"Git for Windows (bin\\bash.exe) not found: hw runs from Git Bash only, not from PowerShell or Codex.\n" : ""}${rootMissing ? `Warning: the projects folder ${root} does not exist; the Projects list will be empty. Use --projects-root <dir>.\n` : ""}${keyNotes.length ? `Key bindings left as they were:\n${keyNotes.join("\n")}\n` : ""}${checks.length ? `${checks.join("\n")}\n` : ""}${untested.length ? `${untested.join("\n")}\n` : ""}Next:
 ${steps.map((t, i) => `  ${i + 1}. ${t}`).join("\n")}
-More: https://github.com/ggleebwg-stack/herdr-nagne-custom`);
+More: https://github.com/nagne-labs/herdr-nagne-custom`);
 if (checks.some((c) => c.startsWith("mod "))) process.exitCode = 1;

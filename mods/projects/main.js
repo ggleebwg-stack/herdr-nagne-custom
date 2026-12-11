@@ -12,7 +12,7 @@ const SEP = WIN ? "\\" : "/";
 const HIDDEN = "projects.hidden";
 // A missing root exits with this code, so the list can say how to set it instead of a shell error.
 const MISSING = 3;
-const SET_ROOT = "npx github:ggleebwg-stack/herdr-nagne-custom --projects-root <folder>";
+const SET_ROOT = "npx github:nagne-labs/herdr-nagne-custom --projects-root <folder>";
 const norm = (p) => (p ?? "").replace(/\//g, "\\").replace(/\\+$/, "").toLowerCase();
 
 // Folder -> space id for local spaces. A space's `folder` is where it was made; its panes' live
@@ -86,6 +86,10 @@ export default class Projects extends View {
     const openFolders = spaceByFolder();
     const hidden = this.hidden();
     const hiddenCount = this.folders.filter((n) => hidden.has(n)).length;
+    const ko = shared("status-plus.lang") === "ko";
+    const hiddenLabel = this.showHidden
+      ? (ko ? "숨김 닫기" : "Close hidden")
+      : `${ko ? "숨김" : "Hidden"} ${hiddenCount}`;
     const rows = this.folders.filter((n) => this.showHidden || !hidden.has(n));
     return v_flex().size_full().min_h(0).bg(t.chrome).text_size(13)
       .child(h_flex().h(31).pl(16).pr(10).items_center().justify_between().text_size(11.5).text_color(t.dim)
@@ -93,7 +97,7 @@ export default class Projects extends View {
         .when(hiddenCount > 0, (el) => el.child(div().id("projects-show-hidden").px(6).py(1).rounded(4).text_size(11)
           .text_color(this.showHidden ? t.accent : t.dim).hover((s) => s.bg(t.hover))
           .on_click((_e, cx) => { this.showHidden = !this.showHidden; cx.notify(); })
-          .child(this.showHidden ? "숨김 닫기" : `숨김 ${hiddenCount}`))))
+          .child(hiddenLabel))))
       .child(v_flex().id("projects-list").flex_1().min_h(0).px(8).pb(10).overflow_y_scrollbar()
         .when(this.missing, (el) => el.child(v_flex().px(8).gap(4).text_size(11.5)
           .child(div().text_color(t.blocked).child(`Folder not found: ${this.root()}`))

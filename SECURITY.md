@@ -5,14 +5,14 @@
 Only the newest release gets fixes. Running the installer again always fetches it:
 
 ```
-npx github:ggleebwg-stack/herdr-nagne-custom
+npx github:nagne-labs/herdr-nagne-custom
 ```
 
 ## Reporting a vulnerability
 
 Please report it privately, not in a public issue: open the repository's **Security** tab and choose
 **Report a vulnerability**, or go straight to
-<https://github.com/ggleebwg-stack/herdr-nagne-custom/security/advisories/new>.
+<https://github.com/nagne-labs/herdr-nagne-custom/security/advisories/new>.
 
 It helps to include the installed version (`~/.config/herdr-nagne/installed.json`), your OS, and the
 steps that show the problem.
