@@ -7,22 +7,13 @@ import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input, EditorState, Editor } from "gpui-base";
 import { theme, hc, home, readTextFile, writeTextFile, focused, terminals, props, closeOverlay, settings } from "herdr";
 
+import { readMb, withMb } from "./history.mjs";
+
 const WIN = /^[A-Za-z]:/.test(home());
 // herdr-core's own settings file (hc --help: "Settings: ~/.config/herdr-core/config.toml").
 const CONFIG = WIN ? `${home()}/AppData/Roaming/herdr-core/config.toml` : `${home()}/.config/herdr-core/config.toml`;
 const CONFIG_SHOWN = WIN ? "%APPDATA%\\herdr-core\\config.toml" : "~/.config/herdr-core/config.toml";
-const KEY = /^\s*history_mb\s*=\s*(\d+)\s*(#.*)?$/m;
 const MAX_MB = 500;
-
-// The top-level `history_mb` (keys after a [section] belong to that section, so only the part
-// before the first section counts), and the text with it set to `mb`.
-const topLevel = (text) => text.split(/^\s*\[/m)[0];
-const readMb = (text) => Number(topLevel(text ?? "").match(KEY)?.[1]) || null;
-function withMb(text, mb) {
-  const top = topLevel(text ?? "");
-  if (KEY.test(top)) return `${top.replace(KEY, `history_mb = ${mb}`)}${(text ?? "").slice(top.length)}`;
-  return `history_mb = ${mb}\n${text ?? ""}`;
-}
 
 export default class Scrollback extends View {
   init(_props, cx) {
@@ -73,7 +64,7 @@ export default class Scrollback extends View {
   async loadConfig() {
     this.configText = await readTextFile(CONFIG).catch(() => null);
     this.mb = readMb(this.configText);
-    this.size.set_value(this.mb ? String(this.mb) : "");
+    this.size.set_value(this.mb !== null ? String(this.mb) : "");
   }
 
   next(cx) {
@@ -95,8 +86,8 @@ export default class Scrollback extends View {
     const mb = Number(raw);
     if (!/^\d+$/.test(raw) || mb < 1 || mb > MAX_MB) { this.saved = `Enter whole megabytes, 1 to ${MAX_MB}.`; cx.notify(); return; }
     cx.spawn(async (cx) => {
-      const old = await readTextFile(CONFIG).catch(() => null);
       try {
+        const old = await readTextFile(CONFIG);
         await writeTextFile(CONFIG, withMb(old, mb), old);
         this.saved = `Saved: ${mb} MB per terminal, for terminals started from now on.`;
       } catch (e) {
@@ -140,8 +131,8 @@ export default class Scrollback extends View {
         .child(div().flex_1().min_w(0).truncate().text_size(12).text_color(t.muted).child(`${title}   ${count}`))
         .child(this.field(t, this.find, 200))
         .when(Boolean(this.found), (el) => el.child(div().text_size(12).text_color(t.dim).child(this.found)))
-        .child(this.icon(t, "reload", "mods/status-plus/refresh.svg", "Read it again", (_e, cx) => cx.spawn(async (cx) => { await this.load(); cx.notify(); cx.timer.after(50, () => this.toEnd()); })))
-        .child(this.icon(t, "close", "mods/workspace-chrome/x.svg", "Close (Esc)", close)))
+        .child(this.icon(t, "reload", "mods/scrollback/refresh.svg", "Read it again", (_e, cx) => cx.spawn(async (cx) => { await this.load(); cx.notify(); cx.timer.after(50, () => this.toEnd()); })))
+        .child(this.icon(t, "close", "mods/scrollback/x.svg", "Close (Esc)", close)))
       .child(this.note
         ? div().flex_1().p(16).text_size(13).text_color(t.muted).child(this.note)
         : this.stop(div().flex_1().min_h(0).child(Editor.new(this.editor).size_full())))
@@ -152,7 +143,7 @@ export default class Scrollback extends View {
           .child(div().text_size(12).text_color(t.muted).child("MB"))
           .child(this.button(t, "save", "Save", (_e, cx) => this.saveMb(cx)))
           .child(div().flex_1().min_w(0).truncate().text_size(11.5).text_color(t.dim)
-            .child(this.saved ?? `${this.mb ? `${this.mb} MB` : "Default, about 5 MB"}: roughly 600 to 1,000 lines per MB. Applies to terminals started after saving.`)))
+            .child(this.saved ?? `${this.mb !== null ? `${this.mb} MB` : "Default, about 5 MB"}: roughly 600 to 1,000 lines per MB. Applies to terminals started after saving.`)))
         .child(div().text_size(11.5).text_color(t.dim)
           .child(`Kept by herdr-core, in ${CONFIG_SHOWN} (history_mb). The pane itself scrolls back at most 10,000 lines, a limit built into herdr-app.`)));
   }

@@ -34,5 +34,35 @@ jobs:
           done < <(git ls-files -z -- '*.js' '*.mjs' nagne-agent-hook herdr-link)
           bash -n hw
           bash -n nagne-session-hook
+      - run: bash scripts/test-hw.sh
+      - run: node scripts/test-history.mjs
       - run: node scripts/test-workers.mjs
       - run: node scripts/test-install.js
+
+  linux-desktop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Prepare a virtual desktop and verified Herdr binaries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth openbox mesa-vulkan-drivers libxkbcommon-x11-0
+          cd "$RUNNER_TEMP"
+          curl --retry 3 -fsSLo app.tar.gz https://releases.herdr.dev/app/0.1.21/herdr-app-linux-x86_64.tar.gz
+          curl --retry 3 -fsSLo core.tar.gz https://releases.herdr.dev/core/0.1.23/herdr-core-linux-x86_64.tar.gz
+          echo "bcd5055b2309268cdd9e7fa4b6ddfa3e3abc5c6ffb133dcbe61cea44a4a51d35  app.tar.gz" | sha256sum -c -
+          echo "c2779a183d8dae5183e08a3492b7fcb24e95d5da26386428365a884a9c02066d  core.tar.gz" | sha256sum -c -
+          mkdir core
+          tar -xzf core.tar.gz -C core
+          ln -s herdr-core core/hc
+          tar -xzf app.tar.gz
+          echo "$RUNNER_TEMP/core" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/herdr-app" >> "$GITHUB_PATH"
+      - name: Install, load Supervisor and follow an offline worker
+        run: xvfb-run -a -s "-screen 0 1600x1000x24" bash scripts/test-linux.sh

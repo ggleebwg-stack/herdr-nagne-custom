@@ -23,6 +23,8 @@ herdr-nagne-custom/
 │   │   ├── main.js
 │   │   └── mod.json           opens as a dialog from status-plus's Resume chip or its notification
 │   ├── scrollback/            Full history window: herdr-core's whole history of a terminal, and history_mb
+│   │   ├── history.mjs        reads and updates the top-level history budget
+│   │   ├── refresh.svg, x.svg
 │   │   ├── main.js
 │   │   └── mod.json           opens as a window (Ctrl+Shift+Y, or Full history in an agent's right-click menu)
 │   ├── projects/              sidebar list of project folders
@@ -61,6 +63,8 @@ herdr-nagne-custom/
 │   ├── test-agent-hook.js     tests nagne-agent-hook in a temporary home with a dedicated herdr-core
 │   ├── test-install.js        checks CLI options and update previews in a temporary home
 │   ├── test-workers.mjs       checks worker filtering, selection and visibility by space
+│   ├── test-history.mjs      checks config edits and standalone icon paths
+│   ├── test-linux.sh         runs the installer, app and an offline worker on a virtual Ubuntu desktop in CI
 │   ├── test-link.js           tests herdr-link's bridge and dial on one computer, with stand-ins for Tailscale's forwarding and herdr-core
 │   ├── test-hw.sh             tests hw's quote-aware command splitting with a fake hc (no herdr-core needed)
 │   ├── export.sh              this machine -> repo (writes the projects root back as ~/Projects)

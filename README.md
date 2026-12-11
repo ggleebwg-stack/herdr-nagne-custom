@@ -132,7 +132,7 @@ npx github:nagne-labs/herdr-nagne-custom --projects-root ~/Code --keys --claude-
 
 Files edited by `--keys` and `--claude-hooks` are copied to the same backup folder first. After copying, the installer runs `herdr-app check` on each mod and reports any that fail.
 
-Append `#v0.7.0` to the repository name to install a specific release. There is nothing to clone.
+Append `#v0.7.1` to the repository name to install a specific release. There is nothing to clone.
 
 The installer copies:
 
