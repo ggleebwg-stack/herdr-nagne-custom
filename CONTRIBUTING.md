@@ -24,6 +24,7 @@ herdr reloads a mod when its `main.js` changes, so the quickest loop is to edit 
 | What you changed | Run |
 |---|---|
 | `hw` or worker templates | `bash scripts/test-hw.sh` (uses a local stand-in for `hc`) |
+| export from a live installation | `node scripts/test-export.js` (uses a disposable Git checkout) |
 | Full history | `node scripts/test-history.mjs` |
 | worker scope | `node scripts/test-workers.mjs` |
 | any mod | `herdr-app check ~/.config/herdr-app/mods/<name>` (prints what is wrong, or nothing) |
@@ -37,7 +38,7 @@ Say in the pull request which of these you ran and on which OS. Include the Herd
 ## Add a mod
 
 1. Make a folder under `mods/<name>/` with `mod.json` and `main.js`. Look at a small one first, such as `mods/projects/`. Write `mod.json` before `main.js` when you try it by hand, or herdr docks a copy of the mod into the layout you are looking at.
-2. Add the name to `MODS` in `scripts/paths.sh` so `export.sh` copies it. The installer and `compat-check.js` pick up every folder under `mods/` on their own.
+2. Add the name to `MODS` in `scripts/paths.sh` so `export.sh` recognizes it. Add the new source files to Git before exporting from a local installation. The installer and `compat-check.js` pick up every folder under `mods/` on their own.
 3. If it belongs in the `supervisor` layout, add its block to `layouts/supervisor.json`.
 4. Add a line to the file tree and the mod table in `MAP.md` and `MAP.ko.md`, and a short section to `README.md` and `README.ko.md`.
 5. Run `herdr-app check` on it and `node scripts/compat-check.js`.

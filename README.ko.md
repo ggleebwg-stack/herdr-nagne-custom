@@ -9,6 +9,8 @@
 
 *데모 프로젝트입니다. 화면의 에이전트와 워커는 Claude Code·Codex·Hermes와 같은 방식으로 herdr에 상태를 알리는 대역이라, 실제 세션이나 계정은 보이지 않습니다.*
 
+[갤러리](https://github.com/nagne-labs/herdr-gallery)에서 Supervisor 레이아웃을 살펴보거나 [Full History](https://github.com/nagne-labs/herdr-gallery/tree/main/full-history)와 [Worker Watch](https://github.com/nagne-labs/herdr-gallery/tree/main/worker-watch)를 따로 설치할 수 있습니다.
+
 ## 설치와 업데이트
 
 [herdr](https://herdr.dev)와 [Node.js](https://nodejs.org)가 있으면, 아무 터미널에서:
@@ -94,6 +96,8 @@ herdr-core가 터미널마다 얼마나 보관할지는 그 창 아래쪽(**Keep
    herdr-app --version   # 0.1.20에서 검증
    hc --version          # 0.1.23에서 검증
    ```
+
+[Ubuntu 24.04 가상 데스크톱 검사](https://github.com/nagne-labs/herdr-nagne-custom/actions/runs/48900449029)에서 herdr-app 0.1.21과 hc 0.1.23으로 설치와 호환성을 확인했습니다. Claude를 로컬 대역으로 바꿔 `hw explore`를 실행하고, Supervisor에 워커 출력이 표시되며 종료 후 워커 칸이 닫히는 것까지 확인했습니다.
 
 ### 2. 함께 쓰는 도구
 
@@ -314,6 +318,8 @@ History 버튼과 `Ctrl+Shift+H`는 [plutotw/herdr-main-usage](https://github.co
 - 나머지 mod는 네트워크를 쓰지 않습니다.
 
 ## 기여
+
+설치된 파일을 저장소에 반영하려면 먼저 `bash scripts/export.sh --dry-run`으로 변경 목록을 확인하고 `bash scripts/export.sh`를 실행하세요. Git에서 관리하는 키트 파일만 복사합니다. 원본이 빠졌거나 저장소에 충돌하는 수정이 있으면 쓰기 전에 중단합니다. 프로젝트 경로는 `~/Projects`로 되돌리고 워커 고정을 해제합니다. 새 파일은 직접 추가하고 커밋 전 `git diff`에서 개인 정보가 없는지 확인하세요.
 
 버그 제보, 아이디어, PR 모두 환영합니다. 체크아웃에서 실행하고 변경을 확인하는 법은 [CONTRIBUTING.md](CONTRIBUTING.md)(영문)에, 작게 시작할 곳은 [good first issue](docs/good-first-issues.md)에 있습니다.
 

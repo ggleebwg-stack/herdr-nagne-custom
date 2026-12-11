@@ -143,8 +143,8 @@ export default class Scrollback extends View {
           .child(div().text_size(12).text_color(t.muted).child("MB"))
           .child(this.button(t, "save", "Save", (_e, cx) => this.saveMb(cx)))
           .child(div().flex_1().min_w(0).truncate().text_size(11.5).text_color(t.dim)
-            .child(this.saved ?? `${this.mb !== null ? `${this.mb} MB` : "Default, about 5 MB"}: roughly 600 to 1,000 lines per MB. Applies to terminals started after saving.`)))
+            .child(this.saved ?? `${this.mb !== null ? `${this.mb} MB` : "Default 5 MB"} · Applies to new terminals.`)))
         .child(div().text_size(11.5).text_color(t.dim)
-          .child(`Kept by herdr-core, in ${CONFIG_SHOWN} (history_mb). The pane itself scrolls back at most 10,000 lines, a limit built into herdr-app.`)));
+          .child(`Core history uses history_mb in ${CONFIG_SHOWN}. The pane has a separate limit.`)));
   }
 }
