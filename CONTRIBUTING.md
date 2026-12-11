@@ -23,6 +23,8 @@ herdr reloads a mod when its `main.js` changes, so the quickest loop is to edit 
 
 | What you changed | Run |
 |---|---|
+| `hw` or worker templates | `bash scripts/test-hw.sh` (uses a local stand-in for `hc`) |
+| Full history | `node scripts/test-history.mjs` |
 | worker scope | `node scripts/test-workers.mjs` |
 | any mod | `herdr-app check ~/.config/herdr-app/mods/<name>` (prints what is wrong, or nothing) |
 | the kit against your herdr version | `node scripts/compat-check.js` |

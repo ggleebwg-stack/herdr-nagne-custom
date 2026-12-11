@@ -112,7 +112,7 @@ assert_args dquote-escapes dquote-escapes w4 "do thing" \
   run --bg --json --name w4 --cwd "$WORK_CWD" -- \
   claude --msg 'say "hi" \ keep\n' "Test body. Task: do thing"
 
-# Backslash outside quotes escapes the next character.
+# Backslash outside quotes escapes whitespace and quotes.
 write_tpl unquoted-backslash 'claude --msg hello\ world \"lit\"'
 assert_args unquoted-backslash unquoted-backslash w5 "do thing" \
   run --bg --json --name w5 --cwd "$WORK_CWD" -- \
@@ -152,4 +152,25 @@ assert_args shipped-spec spec-check w11 "do thing" \
   run --bg --json --name w11 --cwd "$WORK_CWD" -- \
   codex --no-daemon -s read-only "$(prompt_for spec-check "do thing")"
 
+write_tpl win-path 'C:\tools\worker.exe --root \\server\share\repo'
+assert_args win-path win-path w12 "do thing" \
+  run --bg --json --name w12 --cwd "$WORK_CWD" -- \
+  'C:\tools\worker.exe' --root '\\server\share\repo' "Test body. Task: do thing"
+
+export OPENROUTER_MODEL='qwen/qwen3-coder'
+assert_args shipped-openrouter openrouter-explore w13 "do thing" \
+  run --bg --json --name w13 --cwd "$WORK_CWD" -- \
+  opencode run --agent plan -m openrouter/qwen/qwen3-coder "$(prompt_for openrouter-explore "do thing")"
+
+export HW_TEST_VALUE='A "B" ${HW_TEST_VALUE} & $(echo bad)'
+write_tpl literal 'tool "${HW_TEST_VALUE}" --pair=${OPENROUTER_MODEL}/${HW_TEST_VALUE} *.txt'
+assert_args literal literal w14 "do thing" \
+  run --bg --json --name w14 --cwd "$WORK_CWD" -- \
+  tool "$HW_TEST_VALUE" "--pair=$OPENROUTER_MODEL/$HW_TEST_VALUE" '*.txt' "Test body. Task: do thing"
+
+write_tpl no-program '"" --flag'
+rc=0
+run_hw no-program w15 "do thing" "$WORK_CWD" >"$TMP/out" 2>"$TMP/err" || rc=$?
+[[ $rc == 6 && ! -s "$TMP/out" ]] || { echo "FAIL no-program" >&2; exit 1; }
+echo "ok no-program"
 echo "all hw tests passed"

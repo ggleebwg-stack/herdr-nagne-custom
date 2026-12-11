@@ -23,14 +23,6 @@ if [ -n "$prov" ] && [ -f "$CONF" ]; then line=$(grep -E "^[[:space:]]*\"$prov\"
 if printf '%s' "$line" | grep -q -E '"enabled"[[:space:]]*:[[:space:]]*false'; then
   echo "provider '$prov' is switched off in $CONF" >&2; exit 4
 fi
-# ${VAR}: the environment first, else that provider's "env": { "VAR": "value" } in providers.json
-while [[ $cmd =~ \$\{([A-Za-z_][A-Za-z0-9_]*)\} ]]; do
-  v=${BASH_REMATCH[1]}
-  val=${!v:-}
-  if [ -z "$val" ] && [ -n "$line" ]; then val=$(printf '%s' "$line" | sed -n -E "s/.*\"$v\"[[:space:]]*:[[:space:]]*\"([^\"]*)\".*/\1/p"); fi
-  [ -n "$val" ] || { echo "template $1 needs \$$v: set it in the Providers window (Ctrl+Shift+U) or export $v=..." >&2; exit 5; }
-  cmd=${cmd//"\${$v}"/$val}
-done
 body=$(awk '/^---$/{n++; next} n>=2' "$f")
 # .cmd shims (npm codex, opencode) reject line breaks in arguments: send one line
 prompt=$(printf '%s\n\nTask: %s' "$body" "$3" | tr '\r\n' '  ' | tr -s ' ')
@@ -78,9 +70,11 @@ split_cmd() {
         in_word=1
       elif [[ $c == '\' ]]; then
         in_word=1
-        if (( i + 1 < len )); then
+        # Keep unquoted Windows paths (including UNC prefixes) intact.
+        next=${s:i+1:1}
+        if [[ $next == ' ' || $next == $'\t' || $next == '"' || $next == "'" ]]; then
           i=$((i + 1))
-          cur+=${s:i:1}
+          cur+=$next
         else
           cur+='\'
         fi
@@ -100,4 +94,25 @@ split_cmd() {
   fi
 }
 split_cmd "$cmd"
+if [[ -z ${argv[0]:-} ]]; then
+  echo "missing program in template command" >&2
+  exit 6
+fi
+# Expand each value once, as data. Spaces or quotes in a model or path
+# cannot create extra arguments, and a literal placeholder cannot loop.
+# ${VAR}: the environment first, else that provider's "env": { "VAR": "value" } in providers.json
+for i in "${!argv[@]}"; do
+  remaining=${argv[i]}
+  expanded=""
+  while [[ $remaining =~ \$\{([A-Za-z_][A-Za-z0-9_]*)\} ]]; do
+    placeholder=${BASH_REMATCH[0]}
+    v=${BASH_REMATCH[1]}
+    val=${!v:-}
+    if [ -z "$val" ] && [ -n "$line" ]; then val=$(printf '%s' "$line" | sed -n -E "s/.*\"$v\"[[:space:]]*:[[:space:]]*\"([^\"]*)\".*/\1/p"); fi
+    [ -n "$val" ] || { echo "template $1 needs \$$v: set it in the Providers window (Ctrl+Shift+U) or export $v=..." >&2; exit 5; }
+    expanded+="${remaining%%"$placeholder"*}$val"
+    remaining=${remaining#*"$placeholder"}
+  done
+  argv[i]="$expanded$remaining"
+done
 exec "$HC" run --bg --json --name "$2" --cwd "${4:-$PWD}" -- "${argv[@]}" "$prompt"

@@ -179,6 +179,8 @@ It never touches herdr's `settings.json` or an existing `providers.json`, and ed
 
 ## Supervising workers
 
+In a custom template, `command: claude --append-system-prompt "Be brief"` passes `Be brief` as one argument. Single and double quotes group words. Each `${VAR}` is filled once inside its argument. Shell expressions stay literal.
+
 ```bash
 # from any terminal inside herdr
 hw explore api-map   "Map every HTTP route: method, path, handler file:line"

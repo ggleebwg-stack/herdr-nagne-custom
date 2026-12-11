@@ -179,6 +179,8 @@ herdr의 `settings.json`과 이미 있는 `providers.json`은 건드리지 않�
 
 ## 워커 감독
 
+사용자 템플릿에 `command: claude --append-system-prompt "Be brief"`를 쓰면 `Be brief`가 인수 하나로 전달됩니다. 작은따옴표와 큰따옴표를 모두 쓸 수 있습니다. `${VAR}`는 인수 안에서 한 번만 치환하며 셸 표현식은 실행하지 않습니다.
+
 ```bash
 # herdr 안의 아무 터미널에서
 hw explore api-map   "Map every HTTP route: method, path, handler file:line"
