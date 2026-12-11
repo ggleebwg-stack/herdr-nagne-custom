@@ -132,7 +132,7 @@ npx github:nagne-labs/herdr-nagne-custom --projects-root ~/Code --keys --claude-
 
 Files edited by `--keys` and `--claude-hooks` are copied to the same backup folder first. After copying, the installer runs `herdr-app check` on each mod and reports any that fail.
 
-Append `#v0.7.0` to the repository name to install a specific release. There is nothing to clone.
+Append `#v0.7.1` to the repository name to install a specific release. There is nothing to clone.
 
 The installer copies:
 
@@ -178,6 +178,8 @@ It never touches herdr's `settings.json` or an existing `providers.json`, and ed
 | Something stopped working after herdr updated itself | Run the `npx` line again: it fetches the newest kit and says so when your herdr is not the version the kit was tested with. If it still fails, open an issue with that line. |
 
 ## Supervising workers
+
+In a custom template, `command: claude --append-system-prompt "Be brief"` passes `Be brief` as one argument. Single and double quotes group words. Each `${VAR}` is filled once inside its argument. Shell expressions stay literal.
 
 ```bash
 # from any terminal inside herdr

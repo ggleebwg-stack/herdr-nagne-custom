@@ -132,7 +132,7 @@ npx github:nagne-labs/herdr-nagne-custom --projects-root ~/Code --keys --claude-
 
 `--keys`, `--claude-hooks`로 고치는 파일은 먼저 같은 백업 폴더에 복사해 둡니다. 복사가 끝나면 mod마다 `herdr-app check`를 돌려 실패한 것을 알려 줍니다.
 
-특정 릴리스를 설치하려면 저장소 이름 뒤에 `#v0.7.0`을 붙입니다. 저장소를 받을 필요는 없습니다.
+특정 릴리스를 설치하려면 저장소 이름 뒤에 `#v0.7.1`을 붙입니다. 저장소를 받을 필요는 없습니다.
 
 설치 스크립트가 복사하는 위치:
 
@@ -178,6 +178,8 @@ herdr의 `settings.json`과 이미 있는 `providers.json`은 건드리지 않�
 | herdr가 자동 업데이트된 뒤 무언가 동작하지 않음 | `npx` 줄을 다시 실행하세요. 최신 키트를 받아 오고, 설치된 herdr가 키트를 검증한 버전과 다르면 그 사실을 알려 줍니다. 그래도 안 되면 그 줄을 붙여 이슈를 남겨 주세요. |
 
 ## 워커 감독
+
+사용자 템플릿에 `command: claude --append-system-prompt "Be brief"`를 쓰면 `Be brief`가 인수 하나로 전달됩니다. 작은따옴표와 큰따옴표를 모두 쓸 수 있습니다. `${VAR}`는 인수 안에서 한 번만 치환하며 셸 표현식은 실행하지 않습니다.
 
 ```bash
 # herdr 안의 아무 터미널에서

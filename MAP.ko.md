@@ -13,6 +13,8 @@ herdr-nagne-custom/
 │   ├── providers/         Providers 창: 켜고 끄기, 로그인·로그아웃, OpenRouter 키·모델 (Ctrl+Shift+U)
 │   ├── resume/            재부팅 뒤 "Resume agents" 목록 (status-plus의 Resume 칸이나 알림으로 열림)
 │   ├── scrollback/        전체 기록 창: herdr-core가 보관한 터미널 기록 전체와 history_mb 설정 (Ctrl+Shift+Y)
+│   │   ├── history.mjs   최상위 history_mb 설정 읽기·수정
+│   │   └── refresh.svg, x.svg
 │   ├── projects/          왼쪽 프로젝트 폴더 목록
 │   ├── skills/            Claude Code 스킬 목록, 대기 중인 에이전트에 /스킬 전송
 │   └── agent-folders/     Agents 목록을 색깔 폴더로 (kiote/pi-setup 기반, 고지 파일 포함)
@@ -41,7 +43,10 @@ herdr-nagne-custom/
 │   ├── test-agent-hook.js 임시 홈과 전용 herdr-core로 에이전트 훅 검사
 │   ├── test-install.js    빈 임시 홈에서 설치기 옵션과 업데이트 미리보기 검사
 │   ├── test-workers.mjs   스페이스별 워커 목록과 선택, 표시 여부 검사
+│   ├── test-history.mjs   기록 설정 변경과 독립 실행용 아이콘 경로 검사
+│   ├── test-linux.sh      CI의 Ubuntu 가상 데스크톱에서 설치, 앱, 오프라인 워커 확인
 │   ├── test-link.js       herdr-link 중계·연결 테스트 (한 컴퓨터 안에서, Tailscale 전달과 herdr-core는 대역)
+│   ├── test-hw.sh         hw의 따옴표 인식 명령어 나누기 테스트 (가짜 hc 사용, herdr-core 불필요)
 │   ├── export.sh          이 PC → 저장소 (프로젝트 경로는 ~/Projects로 바꿔 저장)
 │   ├── paths.sh           export.sh가 쓰는 경로와 mod 목록
 │   └── demo/              stage.js: 별도 데모 창·코어에 스크린샷 장면을 꾸밈.
