@@ -45,6 +45,12 @@ So do the **subagents Claude Code runs inside itself** (its Agent tool). They ha
 
 **Hermes** shows up too. [Hermes Agent](https://github.com/NousResearch/hermes-agent) doesn't tell herdr what it is doing, so the kit ships a Hermes plugin, `herdr-status`, that reports working, waiting on you (an approval or a question) and done. Install it with `--hermes-status`.
 
+### Cycle past offline machines
+
+With the Agents list visible in Supervisor, `agent-folders.next` and `agent-folders.prev` follow its pinned and grouped order. They skip only remote machines that Herdr marks `unavailable`. If the current machine drops out, navigation continues from its position. Reconnected machines rejoin on the next key press. Focus stays put when no target qualifies.
+
+To opt in, merge the two entries in [the shortcut example](keys.agent-navigation.json) into `layout:supervisor` in `~/.config/herdr-app/keys.json`. Use Alt+Down and Alt+Up, or rename the keys to `cmd-]` and `cmd-[` on macOS. The installer leaves this snippet out of `--keys`. Herdr’s built-in commands, numeric selection and direct focus keep their usual behavior.
+
 ### Status bar: usage, Resume, Workers
 
 ![Status bar: a Resume chip with its x, Claude and Codex usage bars, the Workers 2 toggle](docs/status-bar.png)
@@ -136,7 +142,7 @@ npx github:nagne-labs/herdr-nagne-custom --projects-root ~/Code --keys --claude-
 
 Files edited by `--keys` and `--claude-hooks` are copied to the same backup folder first. After copying, the installer runs `herdr-app check` on each mod and reports any that fail.
 
-Append `#v0.7.1` to the repository name to install a specific release. There is nothing to clone.
+Append `#v0.8.0` to the repository name to install a specific release. There is nothing to clone.
 
 The installer copies:
 

@@ -35,6 +35,7 @@ herdr-nagne-custom/
 │   │   ├── main.js
 │   │   └── mod.json
 │   └── agent-folders/         Agents list in colored folders (from kiote/pi-setup)
+│       ├── navigation.mjs     cycles in folder order and skips unavailable remote machines
 │       ├── main.js
 │       ├── mod.json
 │       └── NOTICE, LICENSE-apache-2.0, LICENSE-mit-kiote
@@ -54,6 +55,7 @@ herdr-nagne-custom/
 ├── hermes/herdr-status/       Hermes Agent plugin: reports its status to herdr (OSC 7501) -> <hermes home>/plugins/, with --hermes-status
 ├── codex.rules                lets hw and hc ls/get/wait/read out of Codex's sandbox -> ~/.codex/rules/herdr-nagne.rules
 ├── providers.example.json     which providers are on, where keys come from  -> ~/.config/herdr-nagne/providers.json (once)
+├── keys.agent-navigation.json  optional agent navigation shortcuts for Supervisor
 ├── keys.snippet.json          key bindings to merge into ~/.config/herdr-app/keys.json by hand
 ├── bin/install.js             the installer run by npx: repo -> this machine (moves replaced files to ~/.herdr-config-backup/<time>/)
 ├── bin/compat.js              the herdr versions the kit was tested with, and the ones installed here
@@ -64,6 +66,7 @@ herdr-nagne-custom/
 │   ├── compat-check.js        after a herdr update: do the mods load, do the commands and hc options still exist
 │   ├── test-agent-hook.js     tests nagne-agent-hook in a temporary home with a dedicated herdr-core
 │   ├── test-install.js        checks CLI options and update previews in a temporary home
+│   ├── test-navigation.mjs    checks ordering, remote availability and worker ancestry
 │   ├── test-workers.mjs       checks worker filtering, selection and visibility by space
 │   ├── test-history.mjs      checks config edits and standalone icon paths
 │   ├── test-linux.sh         runs the installer, app and an offline worker on a virtual Ubuntu desktop in CI
@@ -138,7 +141,7 @@ root (row)
 | scrollback | `hc read --lines 1000000 <terminal>`; herdr-core's `config.toml` (`%APPDATA%\herdr-core\` on Windows) | writes `history_mb` there on Save | none |
 | projects | folder names under `props.root` (PowerShell / `ls`), `spaces()`, `panes()` | `space.select`, `space.new` | `projects.hidden`, reads `status-plus.lang` |
 | skills | `~/.claude/skills`, `<repo>/.claude/skills`, `~/.claude/plugins/installed_plugins.json` | `hc send --if idle <agent> "/skill args"` | none |
-| agent-folders | `agents()`, `terminals()`, `spaces()`, `panes()`, `layout()`; watches `~/.config/herdr-nagne/agents/<core id>/*.jsonl` (this herdr-core only, via `hc server status`) for Claude Code's subagents and wait reasons | `hc label <terminal> agentfolders.folder=…`, `pane.focus`, `terminal.peek`, `terminal.pin`, `layout.resize` | `agentFolders`, `sidebar.width`, `sidebar.collapsed` |
+| agent-folders | `machines()`, `nextCommand()`, `focused()`, `agents()`, `terminals()`, `spaces()`, `panes()`, `layout()`; watches `~/.config/herdr-nagne/agents/<core id>/*.jsonl` (this herdr-core only, via `hc server status`) for Claude Code's subagents and wait reasons | `hc label <terminal> agentfolders.folder=…`, `agent.focus`, `pane.focus`, `terminal.peek`, `terminal.pin`, `layout.resize` | `agentFolders`, `sidebar.width`, `sidebar.collapsed` |
 
 Shared state lives in herdr's `~/.config/herdr-app/shared.json`. The scripts never copy or back it up, so hidden projects and agent folders stay on each machine.
 

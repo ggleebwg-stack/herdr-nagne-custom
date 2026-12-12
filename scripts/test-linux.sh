@@ -31,6 +31,10 @@ exec sleep 90
 WORKER
 chmod +x "$HOME/.local/bin/claude"
 node bin/install.js --keys
+# Test the optional key snippet only in this disposable profile.
+jq -s '.[0] * .[1]' "$HERDR_APP_HOME/keys.json" keys.agent-navigation.json >"$root/keys.json"
+mv "$root/keys.json" "$HERDR_APP_HOME/keys.json"
+echo '{"frame.welcomed":"skipped"}' >"$HERDR_APP_HOME/shared.json"
 node scripts/compat-check.js
 node scripts/test-agent-hook.js
 herdr-app >"$root/app.log" 2>&1 &
@@ -60,3 +64,37 @@ test -s "$root/supervisor.png"
 hc kill kit-worker
 await_state hidden
 echo "Supervisor pinned the explore worker, then removed it and closed the column."
+
+# Only this private Xvfb display receives input. Three live agents make
+# forward and backward moves distinguishable, regardless of sort mode.
+agent_space() {
+  local args
+  args=$(jq -nc --arg name "$1" --arg script "$PWD/scripts/demo/demo-agent" \
+    '{name:$name,argv:["bash",$script,"claude","working","-",$name]}')
+  herdr-app do space.new "$args" | jq -er .terminal
+}
+all_working() {
+  herdr-app ls | jq -e '[.spaces[].tabs[].terminals[] | select(.status=="working")] | length==3' >/dev/null
+}
+on_agent() { herdr-app status | jq -e --arg id "$1" '.agent==$id and .errors==[]' >/dev/null; }
+first=$(agent_space Alpha)
+agent_space Beta >/dev/null
+agent_space Gamma >/dev/null
+await_state all_working
+herdr-app do agent.focus "$(jq -nc --arg id "$first" '{terminal:$id}')"
+await_state on_agent "$first"
+herdr-app do agent.next
+second=$(herdr-app status | jq -er .agent)
+[[ "$second" != "$first" ]]
+herdr-app do agent.prev
+await_state on_agent "$first"
+# Confirm the mod commands themselves as well as the actual bindings.
+herdr-app do agent-folders.next
+await_state on_agent "$second"
+herdr-app do agent-folders.prev
+await_state on_agent "$first"
+xdotool key --clearmodifiers alt+Down
+await_state on_agent "$second"
+xdotool key --clearmodifiers alt+Up
+await_state on_agent "$first"
+echo "Supervisor navigation keys followed the published agent order in both directions."
