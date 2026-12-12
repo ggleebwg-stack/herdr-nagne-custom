@@ -59,6 +59,8 @@ herdr-nagne-custom/
 ├── bin/compat.js              the herdr versions the kit was tested with, and the ones installed here
 ├── package.json               npx entry point, the files it ships, and "testedWith" (herdr-app, hc)
 ├── scripts/
+│   ├── map-check.js           finds kit files missing from either project map
+│   ├── test-map.js            checks nested paths and grouped filenames
 │   ├── compat-check.js        after a herdr update: do the mods load, do the commands and hc options still exist
 │   ├── test-agent-hook.js     tests nagne-agent-hook in a temporary home with a dedicated herdr-core
 │   ├── test-install.js        checks CLI options and update previews in a temporary home
@@ -70,8 +72,10 @@ herdr-nagne-custom/
 │   ├── test-export.js         checks export in a disposable Git checkout
 │   ├── export.sh, export.js   previews and copies only tracked kit files, preserving local edits
 │   ├── paths.sh               shared paths and the list of mods, sourced by export.sh
-│   └── demo/                  stage.js sets up the screenshot scene in a separate demo window and core;
-│                              demo-agent / demo-worker stand in for agents and workers, demo-log for a long log
+│   └── demo/                  examples for a separate demo window and core
+│       ├── stage.js           prepares the screenshot scene
+│       ├── demo-agent, demo-worker  stand-ins for agents and workers
+│       └── demo-log           produces a long log
 ├── docs/                      README screenshots, cropped from that demo scene (never a real session)
 │                              good-first-issues.md: small open tasks for new contributors
 ├── CONTRIBUTING.md            run from a checkout, check a change, add a mod

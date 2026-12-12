@@ -1,4 +1,4 @@
-# The kit has no npm dependencies and no workflows today; this keeps both covered once it does.
+# Check the pinned Actions and any npm dependencies monthly.
 version: 2
 updates:
   - package-ecosystem: npm

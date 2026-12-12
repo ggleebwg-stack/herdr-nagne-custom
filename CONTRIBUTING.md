@@ -26,6 +26,7 @@ herdr reloads a mod when its `main.js` changes, so the quickest loop is to edit 
 | `hw` or worker templates | `bash scripts/test-hw.sh` (uses a local stand-in for `hc`) |
 | export from a live installation | `node scripts/test-export.js` (uses a disposable Git checkout) |
 | Full history | `node scripts/test-history.mjs` |
+| new scripts, templates or mod files | `node scripts/map-check.js` |
 | worker scope | `node scripts/test-workers.mjs` |
 | any mod | `herdr-app check ~/.config/herdr-app/mods/<name>` (prints what is wrong, or nothing) |
 | the kit against your herdr version | `node scripts/compat-check.js` |
@@ -34,6 +35,10 @@ herdr reloads a mod when its `main.js` changes, so the quickest loop is to edit 
 | `bin/install.js` | `node scripts/test-install.js` in a temporary home |
 
 Say in the pull request which of these you ran and on which OS. Include the Herdr version if the change depends on the app or core.
+
+## Keep both maps current
+
+List new files in the first tree in `MAP.md` and `MAP.ko.md`. Indent each level by four characters, end folders with a slash, and separate sibling filenames with a comma and a space. Leave at least two spaces before a description. Run `node scripts/map-check.js` before committing. This checks the four kit folders and top-level scripts, including untracked files that Git does not ignore.
 
 ## Add a mod
 

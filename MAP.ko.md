@@ -8,16 +8,26 @@
 herdr-nagne-custom/
 ├── mods/                  herdr 패널(JavaScript)              → ~/.config/herdr-app/mods/
 │   ├── workers/           스페이스별 워커 목록과 오른쪽 워커 칸
+│   │   ├── main.js, mod.json
+│   │   ├── terminal.svg, x.svg
 │   │   └── scope.mjs     부모 터미널의 탭으로 워커를 구분하고 각 스페이스의 선택을 기억
 │   ├── status-plus/       상태바: 프로바이더별 사용량 칸, 새로고침, History·Skills 버튼
+│   │   └── main.js, mod.json, refresh.svg
 │   ├── providers/         Providers 창: 켜고 끄기, 로그인·로그아웃, OpenRouter 키·모델 (Ctrl+Shift+U)
+│   │   └── main.js, mod.json
 │   ├── resume/            재부팅 뒤 "Resume agents" 목록 (status-plus의 Resume 칸이나 알림으로 열림)
+│   │   └── main.js, mod.json
 │   ├── scrollback/        전체 기록 창: herdr-core가 보관한 터미널 기록 전체와 history_mb 설정 (Ctrl+Shift+Y)
+│   │   ├── main.js, mod.json
 │   │   ├── history.mjs   최상위 history_mb 설정 읽기·수정
 │   │   └── refresh.svg, x.svg
 │   ├── projects/          왼쪽 프로젝트 폴더 목록
+│   │   └── main.js, mod.json, folder.svg, plus.svg, x.svg
 │   ├── skills/            Claude Code 스킬 목록, 대기 중인 에이전트에 /스킬 전송
+│   │   └── main.js, mod.json
 │   └── agent-folders/     Agents 목록을 색깔 폴더로 (kiote/pi-setup 기반, 고지 파일 포함)
+│       ├── main.js, mod.json
+│       └── NOTICE, LICENSE-apache-2.0, LICENSE-mit-kiote
 ├── layouts/
 │   └── supervisor.json    mod들을 배치한 창 레이아웃            → ~/.config/herdr-app/layouts/
 ├── templates/             워커 템플릿                           → Windows %APPDATA%\herdr-core\templates\
@@ -34,13 +44,15 @@ herdr-nagne-custom/
 ├── hermes/herdr-status/   Hermes Agent 플러그인: 상태를 herdr에 알림(OSC 7501) → <hermes 홈>/plugins/ (--hermes-status)
 ├── codex.rules            hw와 hc ls/get/wait/read를 Codex 샌드박스 밖에서 실행 허용 → ~/.codex/rules/herdr-nagne.rules (--codex-rules)
 ├── keys.snippet.json      keys.json에 직접 합칠 단축키
-├── providers.example.json 켤 프로바이더와 키 위치          → ~/.config/herdr-nagne/providers.json (없을 때만)
+├── providers.example.json  켤 프로바이더와 키 위치          → ~/.config/herdr-nagne/providers.json (없을 때만)
 ├── bin/install.js         npx가 실행하는 설치기: 저장소 → 이 PC (교체 파일은 ~/.herdr-config-backup/<시각>/ 으로 옮김)
 ├── bin/compat.js          키트를 검증한 herdr 버전과 이 PC에 설치된 버전
 ├── package.json           npx 실행 진입점, 배포 파일 목록, "testedWith" (herdr-app, hc)
 ├── scripts/
+│   ├── map-check.js       한·영 지도에서 빠진 키트 파일 경로 확인
+│   ├── test-map.js        파일 트리의 폴더와 같은 이름의 파일 구분 검사
 │   ├── compat-check.js    herdr 업데이트 후 점검: mod 로드, 명령과 hc 옵션이 그대로 있는지
-│   ├── test-agent-hook.js 임시 홈과 전용 herdr-core로 에이전트 훅 검사
+│   ├── test-agent-hook.js  임시 홈과 전용 herdr-core로 에이전트 훅 검사
 │   ├── test-install.js    빈 임시 홈에서 설치기 옵션과 업데이트 미리보기 검사
 │   ├── test-workers.mjs   스페이스별 워커 목록과 선택, 표시 여부 검사
 │   ├── test-history.mjs   기록 설정 변경과 독립 실행용 아이콘 경로 검사
@@ -50,8 +62,10 @@ herdr-nagne-custom/
 │   ├── test-export.js     임시 저장소에서 내보내기 검사
 │   ├── export.sh, export.js  Git이 관리하는 키트 파일만 미리 보고 복사하며 로컬 수정 보호
 │   ├── paths.sh           export.sh가 쓰는 경로와 mod 목록
-│   └── demo/              stage.js: 별도 데모 창·코어에 스크린샷 장면을 꾸밈.
-│                          demo-agent / demo-worker가 에이전트와 워커 대역
+│   └── demo/              데모 창과 전용 코어용 예제
+│       ├── stage.js       데모 화면 설정
+│       ├── demo-agent, demo-worker  에이전트와 워커 대역
+│       └── demo-log       긴 로그 생성
 ├── docs/                  README 스크린샷 (데모 장면에서 잘라냄, 실제 세션은 쓰지 않음)
 │                          good-first-issues.md: 새 기여자용 작은 작업
 ├── CONTRIBUTING.md        체크아웃에서 실행, 변경 확인, mod 추가
