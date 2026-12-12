@@ -27,6 +27,7 @@ herdr reloads a mod when its `main.js` changes, so the quickest loop is to edit 
 | export from a live installation | `node scripts/test-export.js` (uses a disposable Git checkout) |
 | Full history | `node scripts/test-history.mjs` |
 | new scripts, templates or mod files | `node scripts/map-check.js` |
+| agent navigation | `node scripts/test-navigation.mjs` |
 | worker scope | `node scripts/test-workers.mjs` |
 | any mod | `herdr-app check ~/.config/herdr-app/mods/<name>` (prints what is wrong, or nothing) |
 | the kit against your herdr version | `node scripts/compat-check.js` |

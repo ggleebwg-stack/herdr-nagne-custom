@@ -1,0 +1,6 @@
+{
+  "layout:supervisor": {
+    "alt-down": "agent-folders.next",
+    "alt-up": "agent-folders.prev"
+  }
+}

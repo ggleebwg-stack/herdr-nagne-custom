@@ -26,6 +26,7 @@ herdr-nagne-custom/
 │   ├── skills/            Claude Code 스킬 목록, 대기 중인 에이전트에 /스킬 전송
 │   │   └── main.js, mod.json
 │   └── agent-folders/     Agents 목록을 색깔 폴더로 (kiote/pi-setup 기반, 고지 파일 포함)
+│       ├── navigation.mjs  폴더 순서대로 이동하며 연결 불가인 원격 기기 건너뛰기
 │       ├── main.js, mod.json
 │       └── NOTICE, LICENSE-apache-2.0, LICENSE-mit-kiote
 ├── layouts/
@@ -43,6 +44,7 @@ herdr-nagne-custom/
 ├── claude-hooks.snippet.json  ~/.claude/settings.json에 직접 추가할 훅
 ├── hermes/herdr-status/   Hermes Agent 플러그인: 상태를 herdr에 알림(OSC 7501) → <hermes 홈>/plugins/ (--hermes-status)
 ├── codex.rules            hw와 hc ls/get/wait/read를 Codex 샌드박스 밖에서 실행 허용 → ~/.codex/rules/herdr-nagne.rules (--codex-rules)
+├── keys.agent-navigation.json  연결 불가 기기를 건너뛰는 선택 단축키
 ├── keys.snippet.json      keys.json에 직접 합칠 단축키
 ├── providers.example.json  켤 프로바이더와 키 위치          → ~/.config/herdr-nagne/providers.json (없을 때만)
 ├── bin/install.js         npx가 실행하는 설치기: 저장소 → 이 PC (교체 파일은 ~/.herdr-config-backup/<시각>/ 으로 옮김)
@@ -54,6 +56,7 @@ herdr-nagne-custom/
 │   ├── compat-check.js    herdr 업데이트 후 점검: mod 로드, 명령과 hc 옵션이 그대로 있는지
 │   ├── test-agent-hook.js  임시 홈과 전용 herdr-core로 에이전트 훅 검사
 │   ├── test-install.js    빈 임시 홈에서 설치기 옵션과 업데이트 미리보기 검사
+│   ├── test-navigation.mjs  에이전트 순서, 연결 상태, 부모 탐색 검사
 │   ├── test-workers.mjs   스페이스별 워커 목록과 선택, 표시 여부 검사
 │   ├── test-history.mjs   기록 설정 변경과 독립 실행용 아이콘 경로 검사
 │   ├── test-linux.sh      CI의 Ubuntu 가상 데스크톱에서 설치, 앱, 오프라인 워커 확인

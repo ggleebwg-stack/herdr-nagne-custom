@@ -41,6 +41,7 @@ jobs:
       - run: bash scripts/test-hw.sh
       - run: node scripts/test-export.js
       - run: node scripts/test-history.mjs
+      - run: node scripts/test-navigation.mjs
       - run: node scripts/test-workers.mjs
       - run: node scripts/test-install.js
 
@@ -58,7 +59,7 @@ jobs:
       - name: Prepare a virtual desktop and verified Herdr binaries
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends xvfb xauth openbox mesa-vulkan-drivers libxkbcommon-x11-0
+          sudo apt-get install -y --no-install-recommends xvfb xauth xdotool openbox mesa-vulkan-drivers libxkbcommon-x11-0
           cd "$RUNNER_TEMP"
           curl --retry 3 -fsSLo app.tar.gz https://releases.herdr.dev/app/0.1.21/herdr-app-linux-x86_64.tar.gz
           curl --retry 3 -fsSLo core.tar.gz https://releases.herdr.dev/core/0.1.23/herdr-core-linux-x86_64.tar.gz
@@ -70,5 +71,5 @@ jobs:
           tar -xzf app.tar.gz
           echo "$RUNNER_TEMP/core" >> "$GITHUB_PATH"
           echo "$RUNNER_TEMP/herdr-app" >> "$GITHUB_PATH"
-      - name: Install, load Supervisor and follow an offline worker
+      - name: Install Supervisor, follow a worker and cycle agents by keyboard
         run: xvfb-run -a -s "-screen 0 1600x1000x24" bash scripts/test-linux.sh

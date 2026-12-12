@@ -1,6 +1,6 @@
 {
   "name": "herdr-nagne-custom",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "description": "herdr customization kit: supervise agent workers and subagents, usage bars, providers, resume after reboot",
   "license": "Apache-2.0",
   "repository": {
@@ -21,6 +21,7 @@
     "herdr-link",
     "providers.example.json",
     "keys.snippet.json",
+    "keys.agent-navigation.json",
     "claude-hooks.snippet.json",
     "codex.rules",
     "hermes/",

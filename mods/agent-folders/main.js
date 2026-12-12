@@ -23,12 +23,14 @@
 // Local change (2026-12-08): what nagne-agent-hook notes about Claude Code shows under its agent:
 // the subagents it runs inside its own process (no terminal, so herdr cannot list them), and
 // why it is waiting for you (which tool asks for permission, a question, a plan to approve).
+// Local change: optional next/prev commands skip unavailable machines in this list’s order.
 // Everything else is as published (commit 16f9214).
 
 import { View, div, image, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
-import { agents, terminals, panes, focused, spaces, run, exec, hc, theme, shared, setShared, setAgentOrder, openOverlay, closeOverlay, props, window, layout, home, notify, readTextFile, watchFolder } from "herdr";
+import { checking, machines, nextCommand, agents, terminals, panes, focused, spaces, run, exec, hc, theme, shared, setShared, setAgentOrder, openOverlay, closeOverlay, props, window, layout, home, notify, readTextFile, watchFolder } from "herdr";
 import * as fs from "fs/promises";
+import { cycleAgent } from "./navigation.mjs";
 
 const MOD = "agent-folders";
 // What nagne-agent-hook notes about Claude Code agents: agents/<core id>/<terminal>.jsonl.
@@ -270,6 +272,17 @@ export default class AgentFolders extends View {
     const p = props() ?? {};
     if (p.menu) return;
     if (p.dialog) return this.initDialog(p, cx);
+    this.order = [];
+    if (!checking()) cx.spawn(async (cx) => {
+      for (;;) {
+        const command = await nextCommand().catch(() => null);
+        if (command === null) return;
+        if (command !== "next" && command !== "prev") continue;
+        const terminal = cycleAgent(command, this.order, agents(), focused(), terminals(), machines());
+        if (terminal) run("agent.focus", { terminal });
+        cx.notify();
+      }
+    });
     this.folded = new Set();
     this.changed = JSON.parse(localStorage.getItem("changed") ?? "{}");
     this.pending = new Map();
@@ -595,7 +608,8 @@ export default class AgentFolders extends View {
     const bare = groups.length === 1 && groups[0].id === "unsorted";
 
     const order = groups.flatMap((g) => g.members);
-    setAgentOrder(order.map((a) => a.address));
+    this.order = order.map((a) => a.address);
+    setAgentOrder(this.order);
 
     const isFolded = (g) => (g.folder ? Boolean(g.folder.folded) : this.folded.has(g.id));
     const toggleFold = (g, cx) => {

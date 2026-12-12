@@ -45,6 +45,12 @@ try {
   assert.match(next, / 0 to add or replace,/);
   assert.equal(fs.readFileSync(providers, "utf8"), "{}\n");
   assert.match(install(["--dry-run", "--history-mb", "26"]), / 1 to add or replace,/);
+  // Navigation stays opt-in even on an install that adds the other kit keys.
+  install(["--keys"]);
+  const keys = JSON.parse(fs.readFileSync(path.join(env.HERDR_APP_HOME, "keys.json"), "utf8"));
+  const layoutKeys = keys["layout:supervisor"];
+  assert.equal(layoutKeys["ctrl-shift-a"], "layout.toggle:watch");
+  assert.ok(!Object.values(layoutKeys).some(action => String(action).startsWith("agent-folders.")));
   if (process.platform === "win32") {
     // A real check failure from a batch launcher must still fail the install.
     const cmd = path.join(home, "herdr-app.cmd");

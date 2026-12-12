@@ -45,6 +45,12 @@ npx github:nagne-labs/herdr-nagne-custom
 
 **Hermes**도 잡힙니다. [Hermes Agent](https://github.com/NousResearch/hermes-agent)는 자기 상태를 herdr에 알려주지 않아서, kit에 Hermes 플러그인 `herdr-status`를 넣었습니다. 작업 중·확인 필요(승인이나 질문)·완료를 알려 줍니다. `--hermes-status`로 설치합니다.
 
+### 연결할 수 없는 기기를 건너뛰며 이동하기
+
+Supervisor에서 Agents 목록이 보일 때 `agent-folders.next`와 `agent-folders.prev`는 고정 및 폴더 순서대로 이동합니다. Herdr가 `unavailable`로 표시한 원격 기기만 건너뛰고 다시 연결되면 다음 이동부터 포함합니다. 현재 기기의 연결이 끊겨도 그 위치에서 이어서 이동합니다. 이동할 대상이 없으면 현재 화면을 유지합니다.
+
+원하는 경우 [단축키 예시](keys.agent-navigation.json)의 두 항목을 `~/.config/herdr-app/keys.json`의 `layout:supervisor`에 합치세요. Alt+↓와 Alt+↑를 쓰며 macOS에서는 키 이름을 `cmd-]`와 `cmd-[`로 바꿀 수 있습니다. `--keys`는 이 예시를 적용하지 않습니다. 기본 `agent.next`·`agent.prev`, 번호 선택과 직접 선택은 그대로입니다.
+
 ### 상태바: 사용량, Resume, Workers
 
 ![상태바: ×가 달린 Resume 칸, Claude·Codex 사용량 막대, Workers 2 토글](docs/status-bar.png)
@@ -136,7 +142,7 @@ npx github:nagne-labs/herdr-nagne-custom --projects-root ~/Code --keys --claude-
 
 `--keys`, `--claude-hooks`로 고치는 파일은 먼저 같은 백업 폴더에 복사해 둡니다. 복사가 끝나면 mod마다 `herdr-app check`를 돌려 실패한 것을 알려 줍니다.
 
-특정 릴리스를 설치하려면 저장소 이름 뒤에 `#v0.7.1`을 붙입니다. 저장소를 받을 필요는 없습니다.
+특정 릴리스를 설치하려면 저장소 이름 뒤에 `#v0.8.0`을 붙입니다. 저장소를 받을 필요는 없습니다.
 
 설치 스크립트가 복사하는 위치:
 
